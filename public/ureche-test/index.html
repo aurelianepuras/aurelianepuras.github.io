@@ -590,7 +590,7 @@ const STR = {
     desc: ['o singură notă', 'două note', 'trei note, un acord'], ok: d => `✓ Corect: ${d}.`, no: d => `✗ Nu chiar: au fost ${d}.`,
     breakdown: n => n === 1 ? 'A fost o singură notă.' : `Ascultă: ${n === 2 ? 'una, două' : 'una, două, trei'}, apoi împreună.`, again: 'Ascultă din nou' },
   mic: { tag: 'Jocul 3 · Cântă ce auzi', h: 'Acum cânți tu.', sub: 'Asculți un sunet și îl cânți pe o silabă, de exemplu „na”.',
-    why: 'Microfonul pornește doar acum. Nu înregistrez și nu trimit nimic.', phones: 'Cu căști e mai bine: telefonul nu se mai aude pe sine.', on: 'Pornește microfonul', skip: 'Nu pot cânta acum',
+    why: 'Microfonul pornește doar acum. Nu înregistrez și nu trimit nimic.', phones: 'Cu căști e mai bine: telefonul nu se mai aude pe sine.', on: 'Pornește microfonul', skip: 'Nu pot cânta acum', cal: 'O clipă: ascult pianul, ca să potrivesc microfonul.',
     deniedH: 'Mergem mai departe fără cântat.', denied: 'E în regulă: verdictul se dă și fără cântat. La ritm bați cu degetul pe ecran.',
     deniedHow: 'Ca să cânți, pornește microfonul din setările telefonului și reia testul.', skippedH: 'Sărim peste cântat.', skipped: 'E în regulă: verdictul se dă și fără cântat. La ritm bați cu degetul pe ecran.' },
   listening: 'Te ascult…', listeningSay: 'Te ascult.', doneSay: 'Gata.', doneLbl: 'Gata.',
@@ -837,7 +837,7 @@ const STR = {
     try{
       const s = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: true}});
       stream = s; micSrc = ctx.createMediaStreamSource(s); analyser = ctx.createAnalyser(); analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0;
-      micSrc.connect(analyser); buf = new Float32Array(analyser.fftSize); if(ctx.state === 'suspended') await ctx.resume();
+      micSrc.connect(analyser); const mute = ctx.createGain(); mute.gain.value = 0; analyser.connect(mute); mute.connect(ctx.destination); buf = new Float32Array(analyser.fftSize); if(ctx.state === 'suspended') await ctx.resume();
       micRunning = true; lastRead = ctx.currentTime; requestAnimationFrame(micLoop); return 'on';
     }catch(e){ const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError' || e.name === 'PermissionDeniedError'); return denied ? 'denied' : 'none'; }
   }
@@ -900,10 +900,21 @@ const STR = {
       if(listen && now >= listen.from){ let e = 0; for(let i = buf.length - 1024; i < buf.length; i++) e += buf[i] * buf[i]; meter(listen.kind + 'Meter', Math.min(1, Math.sqrt(e / 1024) * 9)); }
       if(listen && listen.kind === 'rh' && now >= listen.from){ const c = claps(now); c.forEach(t => addClap(t, 'mic')); } else if(listen && listen.kind === 'rh') claps(now);
       if(listen && (listen.kind === 'sing' || listen.kind === 'mel') && (frame++ & 1) === 0 && now >= listen.from){
-        const f = detect(buf, ctx.sampleRate, VOICE[0] * .9, VOICE[1] * 1.1); (listen.kind === 'sing' ? singFrame : melFrame)(f > VOICE[0] && f < VOICE[1] ? f : -1, now); }
+        let f = detect(buf, ctx.sampleRate, VOICE[0] * .9, VOICE[1] * 1.1); if(f > 0) f *= Math.pow(2, -cal / 1200); (listen.kind === 'sing' ? singFrame : melFrame)(f > VOICE[0] && f < VOICE[1] ? f : -1, now); }
       lastRead = now; }
     if(listen && listen.tick) listen.tick(ctx.currentTime);
     requestAnimationFrame(micLoop); }
+  // Some phones (iPhone Safari above all) read the microphone at a slightly wrong speed once it is opened, so every note comes out
+  // too high or too low by the same amount. Once, when the microphone opens, the app plays La and listens to itself: what the
+  // microphone hears minus what was played is this phone's correction (only between 25 and 300 cents; otherwise none).
+  let cal = 0;
+  function calibrate(){ return new Promise(done => { if(!analyser || !ctx){ done(); return; }
+    stopAll(); const t0 = audio() + .05, reads = []; piano(69, t0, 1.3, .9);
+    const tick = () => { const now = ctx.currentTime;
+      if(now > t0 + .3 && now < t0 + 1.2){ analyser.getFloatTimeDomainData(buf); const f = detect(buf, ctx.sampleRate, 300, 650); if(f > 0) reads.push(1200 * Math.log2(f / freq(69))); }
+      if(now < t0 + 1.3) requestAnimationFrame(tick);
+      else { const m = reads.length >= 6 ? median(reads) : 0; cal = Math.abs(m) >= 25 && Math.abs(m) <= 300 ? Math.round(m) : 0; done(); } };
+    requestAnimationFrame(tick); }); }
   function abortListen(){ if(!listen) return; const L = listen; listen = null; if(L.abort) L.abort(); }
 
   // =====================================================================
@@ -952,7 +963,7 @@ const STR = {
   async function begin(kid){ const b = kid ? $('beginKidT') : $('begin'); audio(); b.textContent = STR.loading; $('begin').disabled = $('beginKid').disabled = true; await loadPiano();
     $('begin').disabled = $('beginKid').disabled = false; $('begin').textContent = STR.start.go; $('beginKidT').textContent = STR.start.kid;
     st.kid = kid; st.run = newRun(kid); st.viewingLast = false; $('learnKid').hidden = !kid;
-    const j = +((location.hash.match(/^#joc([1-5])$/) || [])[1] || 0);
+    const j = +((location.hash.match(/^#joc([1-5])/) || [])[1] || 0);
     if(j){ st.jump = j; if(j === 1){ show('scLearn'); return; } if(j === 2){ startEx('cnt'); return; } toMic(); return; } show('scLearn'); FX.enter([$('learnTag'), $('learnH'), $('learnTouch'), document.querySelector('.stairs'), $('learnSub')]); }
   $('begin').onclick = () => begin(false); $('beginKid').onclick = () => begin(true);
   // the sound check: Do–Mi–Sol, so nobody thinks the app is broken
@@ -1081,7 +1092,7 @@ const STR = {
   $('micOn').onclick = async () => { if(guarded()) return;
     if($('micOn').dataset.mode === 'go'){ nextRh(); return; }
     $('micOn').disabled = true; const r = await startMic(); $('micOn').disabled = false;
-    if(r === 'on'){ st.mic = 'on'; st.run.rh.tap = false; if(st.jump === 4){ st.jump = 0; nextMel(); } else if(st.jump === 5){ st.jump = 0; nextRh(); } else nextSing(); } else noMic(r === 'denied' ? 'denied' : 'none'); };
+    if(r === 'on'){ st.mic = 'on'; st.run.rh.tap = false; $('micOn').disabled = true; $('micSub').textContent = STR.mic.cal; await calibrate(); $('micOn').disabled = false; if(st.jump === 4){ st.jump = 0; nextMel(); } else if(st.jump === 5){ st.jump = 0; nextRh(); } else nextSing(); } else noMic(r === 'denied' ? 'denied' : 'none'); };
   $('micSkip').onclick = () => noMic('skipped');
 
   // the sign while listening: ring, bars, „Te ascult…”; it stops clearly with „Gata.”
@@ -1135,13 +1146,16 @@ const STR = {
     ear('sing', false); $('tuner').hidden = false; drawVoice(L.frames); $('singMicW').classList.add('spent');
     let t;
     // what was heard, as a musician says it: the nearest note and how many cents away (in the target's octave)
-    const hm = q.m + r.d / 100, hn = Math.round(hm), heard = STR.sing.heard(STR.sing.names[((hn % 12) + 12) % 12], Math.round((hm - hn) * 100), STR.sing.names[q.m % 12]);
+    const hm = q.m + r.d / 100, hn = Math.round(hm), heard = STR.sing.heard(STR.sing.names[((hn % 12) + 12) % 12], Math.round((hm - hn) * 100), STR.sing.names[q.m % 12]) + (location.hash.includes('debug') ? ` [corecție ${cal}]` : '');
     if(hit){ t = (r.oct ? STR.sing.okOct : STR.sing.ok) + ' ' + heard; $('tuner').classList.add('hit'); $('singFb').className = 'fb ok'; $('singFb').innerHTML = `${r.oct ? STR.sing.okOct : STR.sing.ok}<small>${heard}</small>`;
       FX.play($('singFb'), 'fx-pop'); FX.from($('singMic'), 14, 80); }
     else { const far = Math.abs(r.d) < 150 ? 1 : Math.abs(r.d) >= 300 ? 3 : 2, why = r.steady < .25 ? STR.sing.wobble : r.d < 0 ? STR.sing.low(far) : STR.sing.high(far);
       t = STR.sing.no + ' ' + why + ' ' + heard; $('singFb').className = 'fb no'; $('singFb').innerHTML = `${STR.sing.no}<small>${why} ${heard}</small>`; }
     say(STR.doneSay + ' ' + t); $('singNote').hidden = true; $('singBtns').hidden = false; $('singRetry').hidden = hit || q.retried; guard(); (hit || q.retried ? $('singNext') : $('singRetry')).focus({preventScroll: true}); }
-  $('singMic').onclick = () => { if(guarded()) return; if(listen && listen.kind === 'sing'){ endSing(); return; } startSing(); };
+  async function wakeMic(){ audio(); const tr = stream && stream.getAudioTracks()[0];
+    if(!tr || tr.readyState !== 'live' || !micRunning){ stopMic(); const r = await startMic(); if(r !== 'on') return false; }
+    if(ctx.state !== 'running'){ try{ await ctx.resume(); }catch(e){} } return true; }
+  $('singMic').onclick = async () => { if(guarded()) return; if(listen && listen.kind === 'sing'){ endSing(); return; } if(await wakeMic()) startSing(); };
   $('singListen').onclick = () => { if(listen) return; playSing(); };
   // one more try, once: the second attempt replaces the first
   $('singRetry').onclick = () => { if(guarded()) return; const G = st.run.sing, q = cur(G); if(!q || q.retried) return;
@@ -1222,7 +1236,7 @@ const STR = {
     say(STR.doneSay + ' ' + STR.mel.gotSay(steps, of) + (why ? ' ' + why : '') + ' ' + STR.mel.was(q.song));
     FX.play($('melFb'), 'fx-pop'); if(steps === of) FX.from(C, 16, 90);
     $('melNote').hidden = true; $('melNext').hidden = false; guard(); $('melNext').focus({preventScroll: true}); }
-  $('melMic').onclick = () => { if(guarded()) return; if(listen && listen.kind === 'mel'){ endMel(); return; } startMel(); };
+  $('melMic').onclick = async () => { if(guarded()) return; if(listen && listen.kind === 'mel'){ endMel(); return; } if(await wakeMic()) startMel(); };
   $('melListen').onclick = () => { if(listen) return; playMel(); };
   $('melNext').onclick = () => { if(guarded()) return; const G = st.run.mel, q = cur(G); if(q && !q.done){ q.done = true; q.res = null; } nextMel(); };
 
@@ -1414,7 +1428,7 @@ const STR = {
 
   // for the automatic tests: read-only view of the state and the pure functions
   window.__ur = { st, genUd, genUdBonus, real, genCnt, genSing, genMel, genRh, SONGS, RH, IV_NAME, BEAT, judgeMel, judgeMelFull, melRes, judgeRh, judgeSing, singDev, verdict, voiceOk, word, gameErr, freq, fold, groupsOf, clapTimes,
-    listen: () => listen, ctx: () => ctx, master: () => master, showResult: rec => { st.viewingLast = false; show('scRes'); renderResult(rec, true); }, detect: (b, r) => detect(b, r, VOICE[0] * .9, VOICE[1] * 1.1), cur, show, micRunning: () => micRunning, gapsToTimes, addClap, endRh, endMel, endSing, finish, QUIET_MS };
+    listen: () => listen, ctx: () => ctx, cal: () => cal, master: () => master, showResult: rec => { st.viewingLast = false; show('scRes'); renderResult(rec, true); }, detect: (b, r) => detect(b, r, VOICE[0] * .9, VOICE[1] * 1.1), cur, show, micRunning: () => micRunning, gapsToTimes, addClap, endRh, endMel, endSing, finish, QUIET_MS };
 
   applyTheme(); renderA(); renderStart(); show('scStart');
 })();
