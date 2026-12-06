@@ -747,20 +747,20 @@ const STR = {
   // 4. melodies: beginnings of songs free of rights, known in Romania; degrees in semitones from Do. Repeated notes are allowed:
   // sung on „na”, two equal notes are one line, so the judge compares the melody with repeats folded (Do-Do-Sol-Sol → Do-Sol).
   // Scored by steps: the first note is free (any start is right), so a melody of n different notes has n − 1 steps.
-  // level 0: 3 steps, 1: 5 steps, 2: 6–7 steps; the name is shown only after the answer
+  // Short on purpose (Relu, after singing it on his phone): level 0: 3 steps, 1: 4 steps, 2: 5 steps; the name is shown only after the answer
   const SONGS = [
     {s: 'Frate Ioane', lv: 0, f: [0, 2, 4, 0]},                                   // Do Re Mi Do
     {s: 'Au clair de la lune', lv: 0, f: [0, 0, 0, 2, 4, 2]},                     // Do Do Do Re Mi Re
     {s: 'O, brad frumos', lv: 0, f: [-5, 0, 0, 0, 2, 4, 4, 4]},                   // Sol Do Do Do Re Mi Mi Mi
     {s: 'Cucu', lv: 0, f: [7, 4, 7, 4]},                                          // Sol Mi Sol Mi
-    {s: 'Oda bucuriei', lv: 1, f: [4, 4, 5, 7, 7, 5, 4, 2]},                      // Mi Mi Fa Sol Sol Fa Mi Re
-    {s: 'Sur le pont d’Avignon', lv: 1, f: [0, 0, 0, 2, 2, 2, 4, 5, 7, 0]},       // Do Do Do Re Re Re Mi Fa Sol Do
-    {s: 'Twinkle, Twinkle, Little Star', lv: 1, f: [0, 0, 7, 7, 9, 9, 7, 5, 5, 4, 4]}, // Do Do Sol Sol La La Sol Fa Fa Mi Mi
-    {s: 'Frate Ioane', lv: 1, f: [4, 5, 7, 4, 5, 7]},                             // Mi Fa Sol, Mi Fa Sol
-    {s: 'Twinkle, Twinkle, Little Star', lv: 2, f: [0, 0, 7, 7, 9, 9, 7, 5, 5, 4, 4, 2, 2, 0]}, // … Re Re Do
-    {s: 'Au clair de la lune', lv: 2, f: [0, 0, 0, 2, 4, 2, 0, 4, 2, 2, 0]},      // Do Do Do Re Mi Re, Do Mi Re Re Do
-    {s: 'O, brad frumos', lv: 2, f: [-5, 0, 0, 0, 2, 4, 4, 4, 4, 2, 4, 5]},       // Sol Do Do Do Re Mi Mi Mi, Mi Re Mi Fa
-    {s: 'Frate Ioane', lv: 2, f: [0, 2, 4, 0, 0, 2, 4, 0]}];                      // Do Re Mi Do, Do Re Mi Do
+    {s: 'Oda bucuriei', lv: 1, f: [4, 4, 5, 7, 7, 5, 4]},                         // Mi Mi Fa Sol Sol Fa Mi
+    {s: 'Sur le pont d’Avignon', lv: 1, f: [0, 0, 0, 2, 2, 2, 4, 5, 7]},          // Do Do Do Re Re Re Mi Fa Sol
+    {s: 'Twinkle, Twinkle, Little Star', lv: 1, f: [0, 0, 7, 7, 9, 9, 7, 5]},     // Do Do Sol Sol La La Sol Fa
+    {s: 'Au clair de la lune', lv: 1, f: [0, 0, 0, 2, 4, 2, 0]},                  // Do Do Do Re Mi Re Do
+    {s: 'Oda bucuriei', lv: 2, f: [4, 4, 5, 7, 7, 5, 4, 2]},                      // Mi Mi Fa Sol Sol Fa Mi Re
+    {s: 'Frate Ioane', lv: 2, f: [4, 5, 7, 4, 5, 7]},                             // Mi Fa Sol, Mi Fa Sol
+    {s: 'Twinkle, Twinkle, Little Star', lv: 2, f: [0, 0, 7, 7, 9, 9, 7, 5, 5, 4]}, // Do Do Sol Sol La La Sol Fa Fa Mi
+    {s: 'Sur le pont d’Avignon', lv: 2, f: [0, 0, 0, 2, 2, 2, 4, 5, 7, 0]}];      // … Mi Fa Sol Do
   const groupsOf = notes => { const g = []; notes.forEach((m, i) => g.push(i && m === notes[i - 1] ? g[i - 1] : (i ? g[i - 1] + 1 : 0))); return g; };
   const fold = notes => notes.filter((m, i) => !i || m !== notes[i - 1]);
   function genMel(k, used){ const lv = k < 3 ? k : k - 2; // used: the fragments already heard in this run
@@ -1168,10 +1168,11 @@ const STR = {
   function segPush(L, m, t){ const s = L.seg;
     if(!s){ L.seg = {ps: [m], n: 1, t0: t, t1: t}; return; }
     const md = median(s.ps);
-    if(Math.abs(m - md) <= .5){ s.ps.push(m); s.n++; s.t1 = t; L.pend = []; return; }
-    L.pend.push([m, t]); if(L.pend.length >= 2 && Math.abs(L.pend[1][0] - L.pend[0][0]) <= .5){ segClose(L); L.seg = {ps: L.pend.map(x => x[0]), n: L.pend.length, t0: L.pend[0][1], t1: t}; L.pend = []; } }
-  function segClose(L){ const s = L.seg; L.seg = null; if(!s || s.n < MIN_SEG) return; const m = median(s.ps), p = L.segs[L.segs.length - 1];
-    if(p && Math.abs(p.m - m) < .4 && s.t0 - p.t1 < .35) { p.m = (p.m * p.n + m * s.n) / (p.n + s.n); p.n += s.n; p.t1 = s.t1; return; } // „na-na” on one pitch is one line
+    if(Math.abs(m - md) <= .55){ s.ps.push(m); s.n++; s.t1 = t; L.pend = []; return; }
+    L.pend.push([m, t]); if(L.pend.length > 3) L.pend.shift();
+    if(L.pend.length >= 3 && Math.max(...L.pend.map(x => x[0])) - Math.min(...L.pend.map(x => x[0])) <= .5){ segClose(L); L.seg = {ps: L.pend.map(x => x[0]), n: L.pend.length, t0: L.pend[0][1], t1: t}; L.pend = []; } }
+  function segClose(L){ const s = L.seg; L.seg = null; if(!s || s.n < MIN_SEG) return; const m = median(s.ps.slice(Math.min(3, Math.floor(s.ps.length / 4)))), p = L.segs[L.segs.length - 1];
+    if(p && Math.abs(p.m - m) < .45 && s.t0 - p.t1 < .45) { p.m = (p.m * p.n + m * s.n) / (p.n + s.n); p.n += s.n; p.t1 = s.t1; return; } // „na-na” on one pitch is one line
     L.segs.push({m, n: s.n, t0: s.t0, t1: s.t1}); }
   function melFrame(f, now){ const L = listen; if(!L || L.kind !== 'mel') return;
     if(f > 0){ L.voiced++; L.lastVoice = now; segPush(L, 69 + 12 * Math.log2(f / st.a4), now); }
@@ -1182,7 +1183,7 @@ const STR = {
     if(!m) return best; const offs = new Set(); sung.forEach(s => target.forEach(t => offs.add(Math.round((s - t) * 20) / 20)));
     for(const o of offs){ const D = [], B = []; for(let i = 0; i <= n; i++){ D.push(new Array(m + 1).fill(0)); B.push(new Array(m + 1).fill(0)); }
       for(let i = 1; i <= n; i++) for(let j = 1; j <= m; j++){ let v = D[i - 1][j], b = 1; if(D[i][j - 1] > v){ v = D[i][j - 1]; b = 2; }
-        const dv = Math.abs(sung[j - 1] - o - target[i - 1]); if(dv <= .6 && D[i - 1][j - 1] + 1 - dv * .01 > v){ v = D[i - 1][j - 1] + 1 - dv * .01; b = 3; } D[i][j] = v; B[i][j] = b; }
+        const dv = Math.abs(sung[j - 1] - o - target[i - 1]); if(dv <= .75 && D[i - 1][j - 1] + 1 - dv * .01 > v){ v = D[i - 1][j - 1] + 1 - dv * .01; b = 3; } D[i][j] = v; B[i][j] = b; }
       const hit = new Array(n).fill(false), map = new Array(n).fill(-1); let i = n, j = m, k = 0; while(i && j){ const b = B[i][j]; if(b === 3){ hit[i - 1] = true; map[i - 1] = j - 1; k++; i--; j--; } else if(b === 1) i--; else j--; }
       const cost = -D[n][m]; if(k > best.k || (k === best.k && cost < best.cost)) best = {k, cost, hit, map, o}; }
     // a missed note: the sung notes left between its matched neighbours take the missed places, in order
@@ -1194,15 +1195,21 @@ const STR = {
   // the whole melody, repeated notes folded, then the result spread back over every note heard
   function judgeMelFull(notes, sung){ const g = groupsOf(notes), r = judgeMel(fold(notes), sung);
     const hit = notes.map((_, i) => r.hit[g[i]]), dev = notes.map((_, i) => r.dev[g[i]]); return {k: hit.filter(Boolean).length, kf: r.k, hit, dev, o: r.o}; }
-  // an answer, in steps: all → right; at least three quarters → aproape; less → wrong
-  const melRes = (k, n) => k === n ? 1 : k / n >= .75 ? .5 : 0;
+  // an answer, in steps: all → right; one step missed (in a melody of 3 steps or more) → aproape; more → wrong
+  const melRes = (k, n) => k === n ? 1 : n >= 3 && n - k === 1 ? .5 : 0;
+  // the slides between two notes come out as short notes: drop the shortest while there are more notes than the melody has, then join equal neighbours
+  function cleanSegs(segs, n){ let a = segs.map(x => ({...x}));
+    while(a.length > n){ let k = -1; a.forEach((x, i) => { if(x.n < 7 && (k < 0 || x.n < a[k].n)) k = i; }); if(k < 0) break; a.splice(k, 1); }
+    const out = []; a.forEach(x => { const p = out[out.length - 1]; if(p && Math.abs(p.m - x.m) < .45){ p.m = (p.m * p.n + x.m * x.n) / (p.n + x.n); p.n += x.n; p.t1 = x.t1; } else out.push(x); });
+    return out; }
   function endMel(){ const L = listen; if(!L || L.kind !== 'mel') return; listen = null; if(L.seg){ L.pend = []; segClose(L); } setMicBtn('mel', false);
     const G = st.run.mel, q = L.q, C = $('contour');
     if(!L.segs.length){ ear('mel', true, STR.doneLbl); q.silent++; $('melFb').textContent = STR.mel.silent; say(STR.doneSay + ' ' + STR.mel.silent); if(q.silent >= 2){ $('melNote').hidden = true; $('melNext').hidden = false; } return; }
     ear('mel', false); $('melMicW').classList.add('spent');
     // judged and drawn on the melody with repeats folded: one dot for every different note, as it is sung on „na”
-    const F = fold(q.notes), r = judgeMel(F, L.segs.map(s => s.m)), n = F.length, of = n - 1, steps = Math.max(0, r.k - 1);
-    q.done = true; q.got = steps; q.of = of; q.sung = L.segs.map(s => +s.m.toFixed(2)); q.res = melRes(steps, of); recount(G); head('mel');
+    const segs = cleanSegs(L.segs, fold(q.notes).length);
+    const F = fold(q.notes), r = judgeMel(F, segs.map(s => s.m)), n = F.length, of = n - 1, steps = Math.max(0, r.k - 1);
+    q.done = true; q.got = steps; q.of = of; q.sung = segs.map(s => +s.m.toFixed(2)); q.res = melRes(steps, of); recount(G); head('mel');
     // the contour, only now: up and down as heard, each note with ✓ or ✗
     const lo = Math.min(...F), hi = Math.max(...F), h = C.parentNode.clientHeight || 100, step = Math.min(8, (h - 58) / Math.max(1, hi - lo));
     C.innerHTML = F.map((m, i) => `<i class="${r.hit[i] ? 'ok' : 'no'}" style="top:${((hi + lo) / 2 - m) * step}px"><b>${r.hit[i] ? '✓' : '✗'}</b></i>`).join(''); C.hidden = false;
