@@ -595,7 +595,8 @@ const STR = {
     deniedHow: 'Ca să cânți, pornește microfonul din setările telefonului și reia testul.', skippedH: 'Sărim peste cântat.', skipped: 'E în regulă: verdictul se dă și fără cântat. La ritm bați cu degetul pe ecran.' },
   listening: 'Te ascult…', listeningSay: 'Te ascult.', doneSay: 'Gata.', doneLbl: 'Gata.',
   sing: { q: 'Ascultă, apoi cântă sunetul<br>pe o silabă, de exemplu „na”.', listen: 'Ascultă sunetul', target: 'sunetul', lblUp: 'mai sus', lblDn: 'mai jos', micAria: 'Cântă acum', stopAria: 'Gata, am cântat',
-    note: 'Merge și mai jos sau mai sus cu o octavă.', ready: 'Atinge microfonul și cântă.', now: 'Ține sunetul cam două secunde.',
+    note: 'Merge și mai jos sau mai sus cu o octavă.', ready: 'Atinge microfonul și cântă.', now: 'Ține sunetul cam o secundă.', names: ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'],
+    heard: (h, c, tg) => `Am auzit ${h}${Math.abs(c) >= 5 ? `, cu ${Math.abs(c)}${Math.abs(c) >= 20 ? ' de' : ''} cenți mai ${c > 0 ? 'sus' : 'jos'}` : ''}. Ținta: ${tg}.`,
     ok: '✓ Ai nimerit sunetul.', okOct: '✓ Ai nimerit sunetul, în octava ta.', no: '✗ De data asta n-a ieșit.',
     high: h => `Vocea a fost ${h === 1 ? 'puțin ' : h === 3 ? 'mult ' : ''}mai sus. Coboară ${h === 1 ? 'puțin ' : ''}și mai încearcă.`, low: h => `Vocea a fost ${h === 1 ? 'puțin ' : h === 3 ? 'mult ' : ''}mai jos. Urcă ${h === 1 ? 'puțin ' : ''}și mai încearcă.`,
     wobble: 'Vocea n-a stat pe un sunet. Ține-l drept, fără grabă.', retry: 'Mai încearcă',
@@ -747,20 +748,18 @@ const STR = {
   // 4. melodies: beginnings of songs free of rights, known in Romania; degrees in semitones from Do. Repeated notes are allowed:
   // sung on „na”, two equal notes are one line, so the judge compares the melody with repeats folded (Do-Do-Sol-Sol → Do-Sol).
   // Scored by steps: the first note is free (any start is right), so a melody of n different notes has n − 1 steps.
-  // Short on purpose (Relu, after singing it on his phone): level 0: 3 steps, 1: 4 steps, 2: 5 steps; the name is shown only after the answer
+  // Only the very beginning of three songs Relu chose (6 dec 2026): level 0 = 3 steps, levels 1 and 2 = 4 steps. The name is shown after the answer.
+  // „Podul de piatră” is sung on the tune of „London Bridge”.
   const SONGS = [
-    {s: 'Frate Ioane', lv: 0, f: [0, 2, 4, 0]},                                   // Do Re Mi Do
-    {s: 'Au clair de la lune', lv: 0, f: [0, 0, 0, 2, 4, 2]},                     // Do Do Do Re Mi Re
-    {s: 'O, brad frumos', lv: 0, f: [-5, 0, 0, 0, 2, 4, 4, 4]},                   // Sol Do Do Do Re Mi Mi Mi
-    {s: 'Cucu', lv: 0, f: [7, 4, 7, 4]},                                          // Sol Mi Sol Mi
-    {s: 'Oda bucuriei', lv: 1, f: [4, 4, 5, 7, 7, 5, 4]},                         // Mi Mi Fa Sol Sol Fa Mi
-    {s: 'Sur le pont d’Avignon', lv: 1, f: [0, 0, 0, 2, 2, 2, 4, 5, 7]},          // Do Do Do Re Re Re Mi Fa Sol
-    {s: 'Twinkle, Twinkle, Little Star', lv: 1, f: [0, 0, 7, 7, 9, 9, 7, 5]},     // Do Do Sol Sol La La Sol Fa
-    {s: 'Au clair de la lune', lv: 1, f: [0, 0, 0, 2, 4, 2, 0]},                  // Do Do Do Re Mi Re Do
-    {s: 'Oda bucuriei', lv: 2, f: [4, 4, 5, 7, 7, 5, 4, 2]},                      // Mi Mi Fa Sol Sol Fa Mi Re
-    {s: 'Frate Ioane', lv: 2, f: [4, 5, 7, 4, 5, 7]},                             // Mi Fa Sol, Mi Fa Sol
-    {s: 'Twinkle, Twinkle, Little Star', lv: 2, f: [0, 0, 7, 7, 9, 9, 7, 5, 5, 4]}, // Do Do Sol Sol La La Sol Fa Fa Mi
-    {s: 'Sur le pont d’Avignon', lv: 2, f: [0, 0, 0, 2, 2, 2, 4, 5, 7, 0]}];      // … Mi Fa Sol Do
+    {s: 'Au clair de la lune', lv: 0, f: [0, 0, 0, 2, 4, 2]},              // Do Do Do Re Mi Re
+    {s: 'Podul de piatră', lv: 0, f: [7, 9, 7, 5]},                         // Sol La Sol Fa
+    {s: 'Sur le pont d’Avignon', lv: 0, f: [0, 0, 0, 2, 2, 2, 4, 5]},       // Do Do Do Re Re Re Mi Fa
+    {s: 'Au clair de la lune', lv: 1, f: [0, 0, 0, 2, 4, 2, 0]},           // Do Do Do Re Mi Re Do
+    {s: 'Podul de piatră', lv: 1, f: [7, 9, 7, 5, 4]},                      // Sol La Sol Fa Mi
+    {s: 'Sur le pont d’Avignon', lv: 1, f: [0, 0, 0, 2, 2, 2, 4, 5, 7]},    // Do Do Do Re Re Re Mi Fa Sol
+    {s: 'Au clair de la lune', lv: 2, f: [0, 0, 0, 2, 4, 2, 0]},
+    {s: 'Podul de piatră', lv: 2, f: [7, 9, 7, 5, 4]},
+    {s: 'Sur le pont d’Avignon', lv: 2, f: [0, 0, 0, 2, 2, 2, 4, 5, 7]}];
   const groupsOf = notes => { const g = []; notes.forEach((m, i) => g.push(i && m === notes[i - 1] ? g[i - 1] : (i ? g[i - 1] + 1 : 0))); return g; };
   const fold = notes => notes.filter((m, i) => !i || m !== notes[i - 1]);
   function genMel(k, used){ const lv = k < 3 ? k : k - 2; // used: the fragments already heard in this run
@@ -836,7 +835,7 @@ const STR = {
     audio();
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'none';
     try{
-      const s = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+      const s = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: true}});
       stream = s; micSrc = ctx.createMediaStreamSource(s); analyser = ctx.createAnalyser(); analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0;
       micSrc.connect(analyser); buf = new Float32Array(analyser.fftSize); if(ctx.state === 'suspended') await ctx.resume();
       micRunning = true; lastRead = ctx.currentTime; requestAnimationFrame(micLoop); return 'on';
@@ -857,7 +856,7 @@ const STR = {
   const work = {};
   function detect(all, rate, fmin, fmax){
     const N = Math.min(all.length, Math.ceil(rate / fmin) + 2 <= 2048 ? 4096 : 8192), b = all.subarray(all.length - N);
-    let rms = 0; for(let i = 0; i < N; i++) rms += b[i] * b[i]; rms = Math.sqrt(rms / N); if(rms < 0.01) return -1;
+    let rms = 0; for(let i = 0; i < N; i++) rms += b[i] * b[i]; rms = Math.sqrt(rms / N); if(rms < 0.004) return -1;
     const M = 2 * N; if(work.M !== M){ work.M = M; work.re = new Float64Array(M); work.im = new Float64Array(M); work.nsdf = new Float64Array(N); }
     const re = work.re, im = work.im; re.fill(0); im.fill(0);
     for(let i = 0; i < N; i++) re[i] = b[i];
@@ -870,7 +869,7 @@ const STR = {
     for(; t < maxLag; t++){ if(nsdf[t] > 0){ if(nsdf[t] > bv && nsdf[t] >= nsdf[t - 1] && nsdf[t] >= nsdf[t + 1]){ bv = nsdf[t]; best = t; } } else if(best >= 0){ peaks.push(best); best = -1; bv = 0; } }
     if(best >= 0 && best < maxLag - 1) peaks.push(best);
     const ok = peaks.filter(p => p >= minLag); if(!ok.length) return -1;
-    const top = Math.max(...ok.map(p => nsdf[p])); if(top < 0.6) return -1;
+    const top = Math.max(...ok.map(p => nsdf[p])); if(top < 0.5) return -1;
     const p = ok.find(p => nsdf[p] >= 0.9 * top);
     const y1 = nsdf[p - 1], y2 = nsdf[p], y3 = nsdf[p + 1], a = (y1 + y3 - 2 * y2) / 2, bb = (y3 - y1) / 2, t0 = a ? p - bb / (2 * a) : p;
     return rate / t0; }
@@ -952,7 +951,9 @@ const STR = {
   function renderStart(){ const L = st.last; $('seeLast').hidden = !L; if(L) $('seeLast').textContent = STR.start.last((L.kid ? STR.res.kidLevels : STR.res.levels)[L.level].replace(/\.$/, ''), fmtDate(L.at)); }
   async function begin(kid){ const b = kid ? $('beginKidT') : $('begin'); audio(); b.textContent = STR.loading; $('begin').disabled = $('beginKid').disabled = true; await loadPiano();
     $('begin').disabled = $('beginKid').disabled = false; $('begin').textContent = STR.start.go; $('beginKidT').textContent = STR.start.kid;
-    st.kid = kid; st.run = newRun(kid); st.viewingLast = false; $('learnKid').hidden = !kid; show('scLearn'); FX.enter([$('learnTag'), $('learnH'), $('learnTouch'), document.querySelector('.stairs'), $('learnSub')]); }
+    st.kid = kid; st.run = newRun(kid); st.viewingLast = false; $('learnKid').hidden = !kid;
+    const j = +((location.hash.match(/^#joc([1-5])$/) || [])[1] || 0);
+    if(j){ st.jump = j; if(j === 1){ show('scLearn'); return; } if(j === 2){ startEx('cnt'); return; } toMic(); return; } show('scLearn'); FX.enter([$('learnTag'), $('learnH'), $('learnTouch'), document.querySelector('.stairs'), $('learnSub')]); }
   $('begin').onclick = () => begin(false); $('beginKid').onclick = () => begin(true);
   // the sound check: Do–Mi–Sol, so nobody thinks the app is broken
   function startBall(i){ const B = $('startStairs'), st_ = B.querySelectorAll('span i')[i], r = B.getBoundingClientRect(), q = st_.getBoundingClientRect(), ball = $('startBall');
@@ -1080,7 +1081,7 @@ const STR = {
   $('micOn').onclick = async () => { if(guarded()) return;
     if($('micOn').dataset.mode === 'go'){ nextRh(); return; }
     $('micOn').disabled = true; const r = await startMic(); $('micOn').disabled = false;
-    if(r === 'on'){ st.mic = 'on'; st.run.rh.tap = false; nextSing(); } else noMic(r === 'denied' ? 'denied' : 'none'); };
+    if(r === 'on'){ st.mic = 'on'; st.run.rh.tap = false; if(st.jump === 4){ st.jump = 0; nextMel(); } else if(st.jump === 5){ st.jump = 0; nextRh(); } else nextSing(); } else noMic(r === 'denied' ? 'denied' : 'none'); };
   $('micSkip').onclick = () => noMic('skipped');
 
   // the sign while listening: ring, bars, „Te ascult…”; it stops clearly with „Gata.”
@@ -1099,7 +1100,7 @@ const STR = {
     show('scSing'); head('sing'); singIdle();
     $('singFb').textContent = STR.sing.ready; $('singFb').className = 'fb'; $('singBtns').hidden = true; $('singNote').hidden = false; setMicBtn('sing', false);
     FX.enter([$('singTag'), $('singQ'), $('singListen'), $('singMicW')]); later(playSing, afterSpeech(450), 'play'); $('singMic').focus({preventScroll: true}); }
-  const SING_MAX = 7, SING_VOICED = 2.0, ZONE = 50;
+  const SING_MAX = 6, SING_VOICED = 1.0, ZONE = 50;
   // folds an octave lower or higher onto the target: a man may sing it an octave down, a child an octave up
   function singDev(f, target){ const c = 1200 * Math.log2(f / freq(target)); const k = Math.max(-1, Math.min(1, Math.round(c / 1200))); return {d: c - 1200 * k, oct: k}; }
   function startSing(){ const G = st.run.sing, q = cur(G); if(!q || q.done || listen) return;
@@ -1133,10 +1134,12 @@ const STR = {
     q.done = true; q.ok = hit; q.res = hit ? 1 : 0; q.dev = Math.round(r.d); q.oct = r.oct; recount(G); head('sing');
     ear('sing', false); $('tuner').hidden = false; drawVoice(L.frames); $('singMicW').classList.add('spent');
     let t;
-    if(hit){ t = r.oct ? STR.sing.okOct : STR.sing.ok; $('tuner').classList.add('hit'); $('singFb').className = 'fb ok'; $('singFb').textContent = t;
+    // what was heard, as a musician says it: the nearest note and how many cents away (in the target's octave)
+    const hm = q.m + r.d / 100, hn = Math.round(hm), heard = STR.sing.heard(STR.sing.names[((hn % 12) + 12) % 12], Math.round((hm - hn) * 100), STR.sing.names[q.m % 12]);
+    if(hit){ t = (r.oct ? STR.sing.okOct : STR.sing.ok) + ' ' + heard; $('tuner').classList.add('hit'); $('singFb').className = 'fb ok'; $('singFb').innerHTML = `${r.oct ? STR.sing.okOct : STR.sing.ok}<small>${heard}</small>`;
       FX.play($('singFb'), 'fx-pop'); FX.from($('singMic'), 14, 80); }
     else { const far = Math.abs(r.d) < 150 ? 1 : Math.abs(r.d) >= 300 ? 3 : 2, why = r.steady < .25 ? STR.sing.wobble : r.d < 0 ? STR.sing.low(far) : STR.sing.high(far);
-      t = STR.sing.no + ' ' + why; $('singFb').className = 'fb no'; $('singFb').innerHTML = `${STR.sing.no}<small>${why}</small>`; }
+      t = STR.sing.no + ' ' + why + ' ' + heard; $('singFb').className = 'fb no'; $('singFb').innerHTML = `${STR.sing.no}<small>${why} ${heard}</small>`; }
     say(STR.doneSay + ' ' + t); $('singNote').hidden = true; $('singBtns').hidden = false; $('singRetry').hidden = hit || q.retried; guard(); (hit || q.retried ? $('singNext') : $('singRetry')).focus({preventScroll: true}); }
   $('singMic').onclick = () => { if(guarded()) return; if(listen && listen.kind === 'sing'){ endSing(); return; } startSing(); };
   $('singListen').onclick = () => { if(listen) return; playSing(); };
