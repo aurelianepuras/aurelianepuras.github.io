@@ -130,6 +130,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .meter{display:flex;align-items:center;justify-content:center;gap:6px;height:42px}
 .meter i{width:8px;height:8px;border-radius:4px;background:var(--ink);transition:height .07s linear}
 .livel{animation:blink 1.2s ease-in-out infinite}
+/* the voice, while the microphone listens: a wave that swells with the loudness and rises and falls with the voice */
+.wv{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lbw{font:700 26px var(--display);letter-spacing:.01em;fill:var(--muted)}
 @keyframes blink{50%{opacity:.55}}
 
 /* count-in: the conductor beats three inside the circle, then the answers come in */
@@ -314,8 +317,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   <section class="screen" id="scSing">
     <p class="tag" id="singTag"></p>
     <p class="q" id="singQ"></p>
-    <div class="zone"><div class="cir"><svg viewBox="0 0 342 296" id="singCir" role="img"><g class="ring" id="singDots" role="img"></g><g class="art" id="singArt"></g><circle class="cdisc" cx="171" cy="148" r="132"/></svg>
-      <div class="cin"><div class="ear" id="singEar" hidden><b class="cbig livel" id="singLive"></b><div class="meter" id="singMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><b class="cbig xl" id="singHeard" hidden></b><p class="cnote" id="singWas" hidden></p></div></div></div>
+    <div class="zone"><div class="cir"><svg viewBox="0 0 342 296" id="singCir" role="img"><g class="ring" id="singDots" role="img"></g><g class="art" id="singArt"></g><g class="art" id="singWave" aria-hidden="true"></g><circle class="cdisc" cx="171" cy="148" r="132"/></svg>
+      <div class="cin"><b class="cbig xl" id="singHeard" hidden></b><p class="cnote" id="singWas" hidden></p></div></div></div>
     <div class="exp"><p class="vd" id="singVd" aria-hidden="true"></p><p class="tx" id="singTx" aria-hidden="true"></p><button class="listen" id="singListen"></button></div>
     <div class="foot"><button class="btn g" id="singRetry" hidden></button><button class="btn" id="singMic"></button><button class="btn g" id="singNext" hidden></button></div>
   </section>
@@ -324,8 +327,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   <section class="screen" id="scMel">
     <p class="tag" id="melTag"></p>
     <p class="q" id="melQ"></p>
-    <div class="zone"><div class="cir"><svg viewBox="0 0 342 296" id="melCir" role="img"><g class="ring" id="melDots" role="img"></g><g class="art" id="melArt"><circle class="f-soft" cx="171" cy="148" r="132"/><g id="contour"></g></g><circle class="cdisc" cx="171" cy="148" r="132"/></svg>
-      <div class="cin"><p class="cnote" id="melNote"></p><div class="ear" id="melEar" hidden><b class="cbig livel" id="melLive"></b><div class="meter" id="melMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div></div>
+    <div class="zone"><div class="cir"><svg viewBox="0 0 342 296" id="melCir" role="img"><g class="ring" id="melDots" role="img"></g><g class="art" id="melArt"><circle class="f-soft" cx="171" cy="148" r="132"/><g id="contour"></g></g><g class="art" id="melWave" aria-hidden="true"></g><circle class="cdisc" cx="171" cy="148" r="132"/></svg>
+      <div class="cin"><p class="cnote" id="melNote"></p></div></div></div>
     <div class="exp"><p class="vd" id="melVd" aria-hidden="true"></p><p class="tx" id="melTx" aria-hidden="true"></p><button class="listen" id="melListen"></button></div>
     <div class="foot"><button class="btn" id="melMic"></button><button class="btn g" id="melNext" hidden></button></div>
   </section>
@@ -567,7 +570,7 @@ const STR = {
   const setCnt = kid => { $('cntKeys').innerHTML = cntAns(kid); cntB = [...$('cntKeys').querySelectorAll('.sec')]; };
   setCnt(false);
   $('micTag').textContent = STR.mic.tag; $('micSkip').textContent = STR.mic.skip;
-  $('singQ').innerHTML = STR.sing.q; $('singNext').textContent = STR.next; $('singRetry').textContent = STR.sing.retry; $('singCir').setAttribute('aria-label', STR.sing.aria); $('singLive').textContent = STR.listening; $('melLive').textContent = STR.listening;
+  $('singQ').innerHTML = STR.sing.q; $('singNext').textContent = STR.next; $('singRetry').textContent = STR.sing.retry; $('singCir').setAttribute('aria-label', STR.sing.aria);
   $('melQ').innerHTML = STR.mel.q; $('melNext').textContent = STR.next; $('melNote').textContent = STR.mel.note;
   $('rhQ').textContent = STR.rh.q; $('rhNext').textContent = STR.next; $('exNext').textContent = STR.next;
   [['udListen', STR.listen], ['cntListen', STR.listen], ['singListen', STR.sing.listen], ['melListen', STR.mel.listen], ['rhListen', STR.rh.listen], ['exListen', STR.ex.again]].forEach(([id, t]) => $(id).innerHTML = ICON_SPK + `<span>${t}</span>`);
@@ -785,7 +788,7 @@ const STR = {
     return out; }
 
   // the „I am listening” sign: bars that follow the loudness only (no pitch, no answer)
-  function meter(id, lvl){ const el = $(id); if(!el) return; [...el.children].forEach((b, i) => { const k = Math.max(0, Math.min(1, lvl * (0.75 + 0.5 * Math.abs(Math.sin(i * 1.7 + performance.now() / 160))))); b.style.height = (8 + 34 * k).toFixed(1) + 'px'; }); }
+  function meter(id, lvl){ if(id !== 'rhMeter'){ wave.lvl += (lvl - wave.lvl) * .3; drawWave(); return; } const el = $(id); if(!el) return; [...el.children].forEach((b, i) => { const k = Math.max(0, Math.min(1, lvl * (0.75 + 0.5 * Math.abs(Math.sin(i * 1.7 + performance.now() / 160))))); b.style.height = (8 + 34 * k).toFixed(1) + 'px'; }); }
   function meterReset(id){ const el = $(id); if(el) [...el.children].forEach(b => b.style.height = '8px'); }
 
   // what is being listened to right now: {kind:'sing'|'mel'|'rh', ...}
@@ -1045,8 +1048,19 @@ const STR = {
   // the button under the circle: „Cântă acum”, then „Gata, am cântat” while the microphone listens
   const ICON_MIC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';
   function setMicBtn(kind, live){ const b = $(kind + 'Mic'); b.className = live ? 'btn g' : 'btn'; b.innerHTML = live ? STR[kind].stopAria : ICON_MIC + `<span>${STR[kind].micAria}</span>`; b.hidden = false; }
-  // the sign while listening, in the middle of the circle: „Te ascult…” and the bars; it stops clearly with „Gata”
-  function ear(kind, on, text){ $(kind + 'Ear').hidden = !on; const l = $(kind + 'Live'); l.textContent = text || STR.listening; l.className = 'cbig' + (text ? '' : ' livel'); $(kind + 'Meter').style.display = text ? 'none' : ''; if(!on || text) meterReset(kind + 'Meter'); }
+  // the sign while listening, in the middle of the circle: „Te ascult…” and a wave. The wave is the voice itself (Relu, 7 dec 2026):
+  // it swells when the voice is louder, rises when the voice goes up and falls when it goes down, and lies flat in silence.
+  // It shows only the voice, never the sound or the melody to be sung, so nobody can sing by eye; it stops clearly with „Gata”
+  const wave = {kind: null, lvl: 0, y: 0, to: 0, ref: null, s: 0};
+  function ear(kind, on, text){ Object.assign(wave, {kind: on && !text ? kind : null, lvl: 0, y: 0, to: 0, ref: null, s: 0});
+    $(kind + 'Wave').innerHTML = !on ? '' : text ? txt(CX, CY + 10, text, 'lbw') : txt(CX, CY - 64, STR.listening, 'lbw livel') + '<path class="wv" d=""/>'; drawWave(); }
+  function drawWave(){ const p = wave.kind && $(wave.kind + 'Wave').querySelector('.wv'); if(!p) return; wave.y += (wave.to - wave.y) * .2;
+    const t = FX.calm() ? 0 : performance.now() / 150, A = 24 * wave.lvl, W = 92, y0 = CY + 24 - wave.y; let d = '';
+    for(let x = -W; x <= W; x += 4){ const e = Math.pow(1 - Math.pow(x / W, 2), 2), y = y0 + A * e * (Math.sin(x / 13 + t) + .4 * Math.sin(x / 7 - t * 1.4)); d += (x === -W ? 'M' : 'L') + f1(CX + x) + ' ' + f1(y); }
+    p.setAttribute('d', d); }
+  // where the wave sits: three points for every semitone above or below the first sound sung; a reading that jumps an octave is folded back
+  function waveVoice(f){ if(!(f > 0) || !wave.kind) return; const m = 12 * Math.log2(f / 440); if(wave.ref === null) wave.ref = m; let s = m - wave.ref;
+    while(s - wave.s > 10) s -= 12; while(wave.s - s > 10) s += 12; wave.s = s; wave.to = Math.max(-42, Math.min(42, s * 5)); }
   function goLive(kind){ if(!listen || listen.kind !== kind) return; ear(kind, true); say(STR.listeningSay); }
 
   // ---------- game 3: sing what you hear ----------
@@ -1055,8 +1069,8 @@ const STR = {
   const SING_MAX = 6, SING_VOICED = 1.0, ZONE = 50;
   const DEV_A = d => Math.max(-1, Math.min(1, d / 400)) * 150;
   // the voice is drawn only after the singing, as the result, so nobody sings by eye: where it wandered (faint), then where it settled
-  function tunerSvg(fr, d){ let s = `<circle class="s-soft" cx="${CX}" cy="${CY}" r="120" stroke-width="24"/><path class="f-border" d="${sectorD(-DEV_A(ZONE), DEV_A(ZONE), 108, 132, .01)}"/>`
-      + txt(CX, 58, STR.sing.target, 'lb on') + txt(CX - 54, 88, STR.sing.lblDn) + txt(CX + 54, 88, STR.sing.lblUp);
+  function tunerSvg(fr, d, bare){ let s = `<circle class="s-soft" cx="${CX}" cy="${CY}" r="120" stroke-width="24"/><path class="f-border" d="${sectorD(-DEV_A(ZONE), DEV_A(ZONE), 108, 132, .01)}"/>`
+      + (bare ? '' : txt(CX, 58, STR.sing.target, 'lb on') + txt(CX - 54, 88, STR.sing.lblDn) + txt(CX + 54, 88, STR.sing.lblUp));
     if(fr){ const n = Math.min(10, fr.length); for(let k = 0; k < n; k++){ const f = fr[Math.floor(k * (fr.length - 1) / Math.max(1, n - 1))], [x, y] = P(120, DEV_A(f[1])); s += dot(x, y, 3 + k * .5, 'f-ink', `opacity="${(.1 + k * .05).toFixed(2)}"`); }
       const [x, y] = P(120, DEV_A(d)); s += dot(x, y, 12); }
     return s; }
@@ -1081,14 +1095,14 @@ const STR = {
   // A man sings it an octave down, a child an octave up, and a low, creaky voice may be read one octave lower still
   function singDev(f, target){ const c = 1200 * Math.log2(f / freq(target)); const k = Math.round(c / 1200); return {d: c - 1200 * k, oct: k}; }
   function startSing(){ const G = st.run.sing, q = cur(G); if(!q || q.done || listen) return;
-    clearTimers('play'); if(!q.played) playSing(); else stopAll(); const wait = quietIn(); setMicBtn('sing', true); singIdle(); fb('sing', '', STR.sing.now); $('singListen').hidden = true; $('singNext').hidden = true;
+    clearTimers('play'); if(!q.played) playSing(); else stopAll(); const wait = quietIn(); setMicBtn('sing', true); singIdle(); $('singArt').innerHTML = tunerSvg(null, 0, true); fb('sing', '', STR.sing.now); $('singListen').hidden = true; $('singNext').hidden = true;
     const from = ctx.currentTime + wait / 1000;
     listen = { kind: 'sing', q, from, t0: from, frames: [], first: 0, lastV: 0,
       tick(now){ if(now - this.t0 > SING_MAX) return endSing(); if(this.first && now - this.first >= SING_VOICED) return endSing();
         if(this.first && now - this.lastV > .8 && this.lastV - this.first > .5) return endSing(); },
-      abort(){ setMicBtn('sing', false); ear('sing', false); $('singListen').hidden = false; fb('sing', '', singHelp(q)); } };
+      abort(){ setMicBtn('sing', false); singIdle(); $('singListen').hidden = false; fb('sing', '', singHelp(q)); } };
     listen.stopAfter = performance.now() + wait + 700; later(() => goLive('sing'), wait, 'play'); }
-  function singFrame(f, now){ const L = listen; if(!L || L.kind !== 'sing') return;
+  function singFrame(f, now){ const L = listen; if(!L || L.kind !== 'sing') return; waveVoice(f);
     if(f > 0){ const {d, oct} = singDev(f, L.q.m); L.lastV = now; L.frames.push([now - L.t0, d, oct]);
       if(!L.first){ L.frames = L.frames.filter(x => now - L.t0 - x[0] <= .2); if(L.frames.length >= 3) L.first = L.t0 + L.frames[0][0]; } } }
   // the judge listens like a teacher: the attack is ignored (first 0.2 s), a trembling voice is smoothed, and the longest steady stretch decides
@@ -1102,7 +1116,7 @@ const STR = {
     const d = median(sm.slice(bi, bj + 1)), oct = median(a.slice(bi, bj + 1).map(x => x[2]));
     return {d, oct, steady: a[bj][0] - a[bi][0]}; }
   function endSing(){ const L = listen; if(!L || L.kind !== 'sing') return; listen = null; const G = st.run.sing, q = L.q; setMicBtn('sing', false);
-    if(L.frames.length < 4){ ear('sing', true, STR.doneLbl); q.silent++; fb('sing', '', STR.sing.silent); say(STR.doneSay + ' ' + STR.sing.silent); $('singListen').hidden = false;
+    if(L.frames.length < 4){ $('singArt').innerHTML = tunerSvg(); ear('sing', true, STR.doneLbl); q.silent++; fb('sing', '', STR.sing.silent); say(STR.doneSay + ' ' + STR.sing.silent); $('singListen').hidden = false;
       if(q.silent >= 2) $('singNext').hidden = false; return; }
     const r = judgeSing(L.frames), hit = r.steady >= .25 && Math.abs(r.d) <= ZONE;
     q.done = true; q.ok = hit; q.res = hit ? 1 : 0; q.dev = Math.round(r.d); q.oct = r.oct; const before = G.total; if(hit || q.retried) recount(G); q.verify = G.total > before; head('sing');
@@ -1110,11 +1124,12 @@ const STR = {
     // what was heard, as a musician says it: the nearest note, in the middle of the circle, and how many cents away (in the target's octave)
     const hm = q.m + r.d / 100, hn = Math.round(hm), name = STR.sing.names[((hn % 12) + 12) % 12], ct = Math.round((hm - hn) * 100), tg = STR.sing.names[q.m % 12], heard = STR.sing.heard(name, ct, tg);
     const dbg = DEBUG ? ` [${Math.round(freq(q.m) * Math.pow(2, (r.d + 1200 * r.oct) / 1200))} Hz · octava ${r.oct} · ${Math.round(r.d)} c · corecție ${cal} din ${calN} · ${ctx.sampleRate}]` : '';
-    $('singHeard').innerHTML = name.replace('♯', '<i>♯</i>'); $('singHeard').hidden = false; $('singWas').textContent = STR.sing.was(tg); $('singWas').hidden = false;
+    // somebody who knows no music is told only „mai sus” or „mai jos” (Relu, 7 dec 2026); the note names stay on the #debug link
+    if(DEBUG){ $('singHeard').innerHTML = name.replace('♯', '<i>♯</i>'); $('singHeard').hidden = false; $('singWas').textContent = STR.sing.was(tg); $('singWas').hidden = false; }
     let t;
-    if(hit){ t = STR.sing.ok + '. ' + heard; fb('sing', STR.sing.ok, STR.sing.heardShort(name, ct) + dbg, 'ok'); FX.from($('singHeard'), 14, 80); }
+    if(hit){ t = STR.sing.ok + '.'; fb('sing', STR.sing.ok, DEBUG ? STR.sing.heardShort(name, ct) + dbg : '', 'ok'); FX.from($('singVd'), 14, 80); }
     else { const far = Math.abs(r.d) < 150 ? 1 : Math.abs(r.d) >= 300 ? 3 : 2, why = r.steady < .25 ? STR.sing.wobble : r.d < 0 ? STR.sing.low(far) : STR.sing.high(far);
-      t = STR.sing.no + '. ' + why + ' ' + heard; fb('sing', STR.sing.no, (q.retried ? why.split('. ')[0].replace(/\.?$/, '.') : why) + (q.verify ? ' ' + STR.verify : '') + dbg); }
+      t = STR.sing.no + '. ' + why; fb('sing', STR.sing.no, (q.retried ? why.split('. ')[0].replace(/\.?$/, '.') : why) + (q.verify ? ' ' + STR.verify : '') + dbg); }
     FX.play($('singVd'), 'fx-pop');
     $('singNext').textContent = q.practice ? STR.go.after : STR.next; if(hit) later(nextSing, 1800);
     say(STR.doneSay + ' ' + t); $('singNext').hidden = false; $('singRetry').hidden = hit || q.retried; guard(); (hit || q.retried ? $('singNext') : $('singRetry')).focus({preventScroll: true}); }
@@ -1170,7 +1185,7 @@ const STR = {
   function segClose(L){ const s = L.seg; L.seg = null; if(!s || s.n < 2 || s.t1 - s.t0 < .08) return; const m = median(s.ps.slice(Math.min(3, Math.floor(s.ps.length / 4)))), p = L.segs[L.segs.length - 1];
     if(p && Math.abs(p.m - m) < .45 && s.t0 - p.t1 < .45) { p.m = (p.m * p.n + m * s.n) / (p.n + s.n); p.n += s.n; p.t1 = s.t1; return; } // „na-na” on one pitch is one line
     L.segs.push({m, n: s.n, t0: s.t0, t1: s.t1}); }
-  function melFrame(f, now){ const L = listen; if(!L || L.kind !== 'mel') return;
+  function melFrame(f, now){ const L = listen; if(!L || L.kind !== 'mel') return; waveVoice(f);
     if(f > 0){ L.voiced++; L.lastVoice = now; segPush(L, 69 + 12 * Math.log2(f / st.a4), now); }
     else if(L.seg && now - L.seg.t1 > .12){ L.pend = []; segClose(L); } }
   // compare: the melody may start on any note (only the steps between notes count), a note is right within ~60 cents.
@@ -1446,7 +1461,7 @@ const STR = {
     if(e.key === 'r' || e.key === 'R'){ const b = {scEx: 'exListen', scUd: 'udListen', scCnt: 'cntListen', scSing: 'singListen', scMel: 'melListen', scRh: 'rhListen'}[S]; if(b) $(b).click(); } });
 
   // for the automatic tests: read-only view of the state and the pure functions
-  window.__ur = { st, nextMel: () => nextMel(), genUd, genUdBonus, real, genCnt, genSing, genMel, genRh, SONGS, RH, IV_NAME, BEAT, judgeMel, judgeMelFull, melRes, judgeRh, judgeSing, singDev, verdict, voiceOk, word, gameErr, freq, fold, groupsOf, clapTimes,
+  window.__ur = { st, wave, drawWave, nextMel: () => nextMel(), genUd, genUdBonus, real, genCnt, genSing, genMel, genRh, SONGS, RH, IV_NAME, BEAT, judgeMel, judgeMelFull, melRes, judgeRh, judgeSing, singDev, verdict, voiceOk, word, gameErr, freq, fold, groupsOf, clapTimes,
     listen: () => listen, ctx: () => ctx, cal: () => cal, master: () => master, playSong: (notes, r, t0) => { let t = audio() + (t0 || .1); notes.forEach((m, i) => { const d = r[i] * QUARTER; piano(m, t, d - .04, .9); t += d; }); return t; }, showResult: rec => { st.viewingLast = false; show('scRes'); renderResult(rec, true); }, detect: (b, r) => detect(b, r, VOICE[0] * .9, VOICE[1] * 1.1), cur, show, micRunning: () => micRunning, gapsToTimes, addClap, endRh, endMel, endSing, finish, QUIET_MS };
 
   applyTheme(); renderA(); renderStart(); show('scStart');
