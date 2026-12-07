@@ -193,6 +193,20 @@ const relatedPosts = allPosts
     }
     /* tema luminoasă: rândul cu data nu mai stă lipit de partea albă */
     html:not(.dark) .stage.post-stage > .page { padding-bottom: clamp(28px, 3.5vw, 48px); }
+  
+    /* tema deschisă: antetul articolului devine și el deschis — poza se topește direct în fundalul crem,
+       titlul și textele sunt închise la culoare. Tema închisă rămâne neschimbată. (7 dec 2026) */
+    html:not(.dark) .post-stage { background: #F7F5F0; }
+    html:not(.dark) .post-stage .post-title { color: #1E2433; }
+    html:not(.dark) .post-stage .post-lead { color: #4a5160; }
+    html:not(.dark) .post-stage .post-by { color: #6b7180; }
+    html:not(.dark) .post-stage .eyebrow, html:not(.dark) .post-stage .eyebrow a { color: #A8862A; }
+    @media (min-width: 761px) {
+      html:not(.dark) .post-stage::after { background: linear-gradient(180deg, color-mix(in srgb, #F7F5F0 10%, transparent) 0%, transparent 15%, transparent 30%, color-mix(in srgb, #F7F5F0 55%, transparent) 48%, color-mix(in srgb, #F7F5F0 88%, transparent) 62%, #F7F5F0 76%, #F7F5F0 100%); }
+    }
+    @media (max-width: 760px) {
+      html:not(.dark) .post-stage::after { background: linear-gradient(180deg, transparent 35%, color-mix(in srgb, #F7F5F0 65%, transparent) 72%, #F7F5F0 100%); }
+    }
   </style>
 <!-- LIGHTBOX MODAL -->
 <div id="lightbox" class="lightbox">

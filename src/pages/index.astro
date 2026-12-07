@@ -231,6 +231,8 @@ const paths = [
   <style>
     /* ===== proiecte ===== */
     .latest-sec { padding-top: 0; }
+    /* titlurile ocupă mereu două rânduri, ca descrierile să înceapă la aceeași înălțime */
+    .latest-sec :global(.card-title) { min-height: 2lh; }
     .projects-sec { padding-top: 0; }
     .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: clamp(24px, 3vw, 40px); }
     .project { display: flex; flex-direction: column; background: var(--bg-2); box-shadow: 0 28px 56px -30px var(--shadow); transition: box-shadow .5s var(--ease), transform .5s var(--ease); }
