@@ -428,7 +428,7 @@ const STR = {
   verify: 'Mai primești două întrebări.',
   next: 'Mai departe', listen: 'Ascultă', listenAgain: 'Ascultă din nou',
   learn: { tag: 'Jocul 1 · Sus sau jos', h: 'Unele sunete sunt jos,<br>altele sus', touch: 'Atinge treptele și ascultă.', lo: 'jos', hi: 'sus', loAria: 'Jos, un sunet mai gros', hiAria: 'Sus, un sunet mai subțire',
-    sub: 'Atinge cercul sus și jos și ascultă.<br><b>La fel</b> înseamnă același sunet.', go: 'Mai departe' },
+    sub: 'Atinge cercul sus și jos și ascultă.<br><b>La fel</b> înseamnă același sunet.<br>Urmează câteva exemple, apoi încerci și tu.', go: 'Mai departe' },
   ex: { vd: ['Sunetul urcă', 'Sunetul coboară', 'Sunetul stă pe loc'], tx: ['Al doilea e mai sus.', 'Al doilea e mai jos.', 'Al doilea e la fel.'], yes: ['Da, a urcat', 'Da, a coborât', 'Da, au fost la fel'], no: ['De fapt a urcat', 'De fapt a coborât', 'De fapt au fost la fel'], more: 'Mai ascultă o dată.', tagTry: g => `Jocul ${g} · Încearcă tu`,
     tagUd: 'Jocul 1 · Exersare', tagCnt: 'Jocul 2 · Exersare', demo: (i, n) => `Ascultă exemplul ${i} din ${n}.`, tryQ: 'Încearcă tu. Al doilea sunet e mai sus, mai jos sau la fel?', again: 'Ascultă din nou',
     up: 'Al doilea e mai sus, sunetul urcă.', down: 'Al doilea e mai jos, sunetul coboară.', same: 'Al doilea e la fel, sunetul stă pe loc.', yesSame: 'Da, au fost la fel.', noSame: 'De fapt au fost la fel. Mai ascultă.', yesUp: 'Da, a urcat.', yesDown: 'Da, a coborât.', noUp: 'De fapt a urcat. Mai ascultă.', noDown: 'De fapt a coborât. Mai ascultă.',
@@ -538,7 +538,7 @@ const STR = {
   const secState = (b, s) => b.setAttribute('class', 'sec' + (s ? ' ' + s : ''));
   // up/down: the top half is „Mai sus”, the bottom half „Mai jos”, the middle „La fel”
   function udAns(){ const w = (y, t, s, sw) => txt(CX, y, t, 'lbd') + strike(CX, y - 7, sw) + txt(CX, y + 22, s, 'lb s');
-    return sec('up', `${STR.ud.up}, ${STR.ud.upS}`, `<path class="sh" d="${sectorD(-90, 90, 56, 132)}"/>` + w(72, '↑ ' + STR.ud.up, STR.ud.upS, 100))
+    return sec('up', `${STR.ud.up}, ${STR.ud.upS}`, `<path class="sh" d="${sectorD(-90, 90, 56, 132)}"/>` + w(60, '↑ ' + STR.ud.up, STR.ud.upS, 100))
       + sec('down', `${STR.ud.down}, ${STR.ud.downS}`, `<path class="sh" d="${sectorD(90, 270, 56, 132)}"/>` + w(236, '↓ ' + STR.ud.down, STR.ud.downS, 100))
       + sec('same', `${STR.ud.same}, ${STR.ud.sameS}`, dot(CX, CY, 48, 'sh') + w(150, STR.ud.same, STR.ud.sameC, 60)); }
   // how many notes: three parts (two for a child)
@@ -562,7 +562,7 @@ const STR = {
   $('learnTag').textContent = STR.learn.tag; $('learnH').innerHTML = STR.learn.h; $('learnSub').innerHTML = STR.learn.sub; $('learnGo').textContent = STR.learn.go;
   $('learnCir').innerHTML = `<g class="sec" id="stHi" role="button" tabindex="0" data-m="71" aria-label="${STR.learn.hiAria}"><path class="sh" d="${sectorD(-90, 90, 24, 132)}"/>${txt(CX, 84, STR.learn.hi, 'lbd')}${txt(CX, 106, STR.ud.upS, 'lb')}</g>`
     + `<g class="sec" id="stLo" role="button" tabindex="0" data-m="60" aria-label="${STR.learn.loAria}"><path class="sh" d="${sectorD(90, 270, 24, 132)}"/>${txt(CX, 228, STR.learn.lo, 'lbd')}${txt(CX, 250, STR.ud.downS, 'lb')}</g>`;
-  $('goCir').innerHTML = ringSvg(3, 0, -1).replace(/<path /g, '<path fill="none" stroke-width="3" stroke-linecap="round" style="stroke:var(--line)" ') + txt(CX, CY + 32, '3', 'lbx') + txt(CX, CY + 64, STR.go.n);
+  const goRing = n => ringSvg(n, 0, -1).replace(/<path /g, '<path fill="none" stroke-width="3" stroke-linecap="round" style="stroke:var(--line)" '); const goCirHtml = () => ringSvg(3, 0, -1).replace(/<path /g, '<path fill="none" stroke-width="3" stroke-linecap="round" style="stroke:var(--line)" ') + txt(CX, CY + 32, '3', 'lbx') + txt(CX, CY + 64, STR.go.n);
   $('udQ').innerHTML = STR.ud.q; $('udNext').textContent = STR.next; $('udKeys').innerHTML = udAns();
   const udB = [...$('udKeys').querySelectorAll('.sec')];
   $('cntQ').textContent = STR.cnt.q; $('cntNext').textContent = STR.next;
@@ -872,13 +872,26 @@ const STR = {
   function renderStart(){ const L = st.last; $('seeLast').hidden = !L; $('seeLastL').textContent = STR.start.lastL;
     if(L){ $('seeLastV').textContent = STR.res.steps[L.level] + (L.kid ? ' · ' + STR.start.lastKid : ''); $('seeLastD').textContent = fmtDate(L.at);
       $('seeLast').setAttribute('aria-label', STR.start.last((L.kid ? STR.res.kidLevels : STR.res.levels)[L.level].replace(/\.$/, ''), fmtDate(L.at))); } }
+  // testing in pieces (Relu, 7 dec): #etapa1 … #etapa7 opens one piece of the test alone, and it stops where that piece ends
+  const ETAPA = +((location.hash.match(/^#etapa([1-7])/) || [])[1] || 0), ETAPE = ['Pornirea', ...STR.games, 'Rezultatul'], etapaTag = n => `Etapa ${n} din 7 · ${ETAPE[n - 1]}`;
+  const STAGE_REC = {level: 1, w: [2, 1, 2, 1, 0], counted: [0, 1, 4], weak: [4], vok: true, raised: false, raisedMel: false, misses: 3, kid: false, checked: false, fine: 2};
+  if(ETAPA) $('startTag').textContent = etapaTag(ETAPA);
+  function endStage(n){ if(ETAPA !== n) return false; stopMic(); if(st.mic === 'on') st.mic = 'off'; show('scGo'); $('goTag').textContent = etapaTag(n); $('goH').textContent = 'Etapa s-a terminat';
+    $('goCir').innerHTML = ringSvg(7, 0, -1).replace(/<path /g, '<path fill="none" stroke-width="3" stroke-linecap="round" style="stroke:var(--line)" ') + txt(CX, CY + 32, String(n), 'lbx') + txt(CX, CY + 64, 'din 7');
+    $('goSub').textContent = 'Aici se oprește bucata asta. Spune ce a mers și ce nu.'; $('goBtn').textContent = 'Încă o dată'; $('goBtn').onclick = () => location.reload(); return true; }
+  // the welcome, a screen of its own, once, before the first game: why we are here and why every game starts with a try
+  function welcome(){ show('scGo'); $('goTag').textContent = 'Înainte să începem'; $('goH').textContent = 'Bine ai venit';
+    $('goCir').innerHTML = goRing(5) + txt(CX, CY + 32, '5', 'lbx') + txt(CX, CY + 64, 'jocuri scurte');
+    $('goSub').innerHTML = 'Aflăm împreună cum aude urechea ta muzica. Nu trebuie să știi note.<br>La fiecare joc, întâi încercăm o dată, ca să vezi cum merge. Nu se punctează.';
+    $('goBtn').textContent = 'Începem'; $('goBtn').onclick = () => { if(!guarded()) show('scLearn'); }; say('Bine ai venit. ' + $('goSub').textContent); guard(); $('goBtn').focus({preventScroll: true}); }
   async function begin(kid){ const b = kid ? $('beginKidT') : $('begin'); audio(); b.textContent = STR.loading; $('begin').disabled = $('beginKid').disabled = true; await loadPiano();
     $('begin').disabled = $('beginKid').disabled = false; $('begin').textContent = STR.start.go; $('beginKidT').textContent = STR.start.kid;
     st.kid = kid; st.run = newRun(kid); st.viewingLast = false; $('learnKid').hidden = !kid;
-    const j = +((location.hash.match(/^#joc([1-5])/) || [])[1] || 0);
+    if(endStage(1)) return; if(ETAPA === 7){ st.viewingLast = false; show('scRes'); renderResult(STAGE_REC, true); return; }
+    const j = ETAPA ? ETAPA - 1 : +((location.hash.match(/^#joc([1-5])/) || [])[1] || 0);
     // a shortcut for trying: straight to the first scored question
     if(location.hash === '#test'){ nextUd(); return; }
-    st.jump = j; if(j){ if(j === 1){ show('scLearn'); return; } if(j === 2){ startEx('cnt'); return; } toMic(); return; } show('scLearn'); }
+    st.jump = j; if(j){ if(j === 1){ welcome(); return; } if(j === 2){ startEx('cnt'); return; } toMic(); return; } welcome(); }
   $('begin').onclick = () => begin(false); $('beginKid').onclick = () => begin(true);
   // the sound check: the five parts light up one after another, Do Re Mi Fa Sol, so nobody thinks the app is broken
   async function hop(){ audio(); await loadPiano(); stopAll(); clearTimers('play'); const parts = [...$('startCir').querySelectorAll('.shp')], ball = $('startBall'), t = ctx.currentTime + .05;
@@ -909,7 +922,7 @@ const STR = {
     $('exQ').innerHTML = ud ? (tr ? STR.ud.q : STR.ex.demo(E.i + 1, demos)) : tr ? STR.cnt.q : st.run.kid ? STR.ex.cntDemo2 : STR.ex.cntDemo;
     $('exListen').hidden = false; $('exNext').hidden = tr;
     if(!tr) exDraw(s, -1);
-    say($('exQ').textContent); guard(); later(exPlay, afterSpeech(500), 'play'); }
+    say($('exQ').textContent); guard(); later(exPlay, afterSpeech(ud ? 200 : 500), 'play'); }
   // what the example shows in the circle. Up/down: the first sound, then the second, higher, lower or level with it.
   // How many: one, two, three dots in the three parts, the part that sounds in ink
   function exDraw(s, stage){
@@ -920,7 +933,7 @@ const STR = {
       ns.forEach((_, k) => { h += dot(x, y - 8 - (k - (ns.length - 1) / 2) * 22, 9, on ? 'f-ink' : 'f-border'); });
       h += txt(x, y + (ns.length - 1) * 11 + 22, STR.ex.cntGroups[i], i === stage ? 'lb on' : 'lb'); });
     $('exArt').innerHTML = h + dot(CX, CY, 48, 'f-soft'); }
-  function exPlay(){ const E = st.ex, s = E.steps[E.i]; if(!s) return; stopAll(); const t0 = audio() + .12, at = x => (t0 + x - ctx.currentTime) * 1000, B = CI_B / 1000;
+  function exPlay(){ const E = st.ex, s = E.steps[E.i]; if(!s) return; stopAll(); const t0 = audio() + .12, at = x => (t0 + x - ctx.currentTime) * 1000, B = UD_B / 1000;
     if(E.kind === 'ud'){ piano(s.a, t0, .85, .9); piano(s.b, t0 + B, .95, .9);
       if(s.t === 'demo'){ exDraw(s, -1); later(() => exDraw(s, 0), at(0), 'play'); later(() => exDraw(s, 1), at(B), 'play');
         later(() => { const k = s.dir === 'up' ? 0 : s.dir === 'down' ? 1 : 2; fb('ex', STR.ex.vd[k], STR.ex.tx[k] + (E.i === 0 ? ' ' + STR.ex.loud : '')); say(STR.ex.vd[k] + '. ' + STR.ex.tx[k]); }, at(B + .35), 'play'); }
@@ -942,18 +955,18 @@ const STR = {
     if(E.i >= E.steps.length){ if(E.kind === 'ud') showGo('ud', nextUd); else showGo('cnt', () => nextCnt(true)); return; } exStep(); };
 
   // ---------- game 1: up or down ----------
-  function playUd(){ const q = cur(st.run.ud); if(!q) return; stopAll(); const t = audio() + .12; piano(q.a, t, .85, .9); piano(q.b, t + CI_B / 1000, .95, .9);
+  function playUd(){ const q = cur(st.run.ud); if(!q) return; stopAll(); const t = audio() + .12; piano(q.a, t, .85, .9); piano(q.b, t + UD_B / 1000, .95, .9);
     // the answers wait for the second sound, so nobody answers before hearing it
-    if(q.ans === null){ $('udKeys').classList.add('wait'); later(() => $('udKeys').classList.remove('wait'), (t + CI_B / 1000 - ctx.currentTime) * 1000 + 150, 'play'); }
+    if(q.ans === null){ $('udKeys').classList.add('wait'); later(() => $('udKeys').classList.remove('wait'), (t + UD_B / 1000 - ctx.currentTime) * 1000 + 150, 'play'); }
     later(() => listenText('udListen', STR.listenAgain), (t - ctx.currentTime) * 1000, 'play'); }
 
   function nextUd(){ clearTimers('screen'); const G = st.run.ud, n = real(G).length; let q;
-    if(n >= G.total){ if(G.bonusDone || st.run.kid || G.total > 3 || gameErr(G) > 0){ startEx('cnt'); return; } G.bonusDone = true; q = genUdBonus(); }
+    if(n >= G.total){ if(G.bonusDone || st.run.kid || G.total > 3 || gameErr(G) > 0){ if(endStage(2)) return; startEx('cnt'); return; } G.bonusDone = true; q = genUdBonus(); }
     else q = genUd(n, real(G).map(x => x.dir));
     q.ans = null; G.qs.push(q);
     show('scUd'); head('ud'); listenText('udListen', STR.listen); $('udKeys').classList.remove('wait'); udB.forEach(b => secState(b)); fb('ud', '', q.bonus ? STR.ud.bonus : '');
     $('udNext').hidden = true; $('udListen').hidden = false; guard();
-    later(() => cue(st.run.ud, 'udListen', playUd), 300, 'play'); udB[0].focus({preventScroll: true}); }
+    later(() => cue(st.run.ud, 'udListen', playUd, UD_B), 150, 'play'); udB[0].focus({preventScroll: true}); }
   // one sign for right and one for wrong: the right part fills with the app's colour, a wrong choice is struck through in red
   function answer(g, val, right, vdOk, txOk, vdNo, txNo, go){ const G = st.run[g], q = cur(G), btns = g === 'ud' ? udB : cntB;
     if(q.ans !== null) return; q.ans = val; q.ok = val === right; q.res = q.ok ? 1 : 0;
@@ -972,7 +985,7 @@ const STR = {
   // the same loudness whatever the number of notes (power summed), so nobody counts by loudness
   function playCnt(){ const q = cur(st.run.cnt); if(!q) return; stopAll(); const t = audio() + .12, v = .9 / Math.sqrt(q.n); if(q.ans === null) later(() => listenText('cntListen', STR.listenAgain), (t - ctx.currentTime) * 1000, 'play');
     if(q.ans !== null && !q.ok) cntBreak(q.notes, t); else q.notes.forEach(m => piano(m, t, 1.7, v)); }
-  function nextCnt(first){ clearTimers('screen'); const G = st.run.cnt; if(G.qs.length >= G.total){ toMic(); return; }
+  function nextCnt(first){ clearTimers('screen'); const G = st.run.cnt; if(G.qs.length >= G.total){ if(endStage(3)) return; toMic(); return; }
     const k = G.qs.length, q = genCnt(k < 3 ? k : k - 2, G.qs.map(x => x.n), st.run.kid); q.ans = null; G.qs.push(q); if(cntB.length !== (st.run.kid ? 2 : 3)) setCnt(st.run.kid);
     show('scCnt'); head('cnt'); cntB.forEach(b => secState(b)); fb('cnt', '', ''); listenText('cntListen', STR.listen);
     $('cntNext').hidden = true; $('cntListen').hidden = false; guard();
@@ -990,7 +1003,7 @@ const STR = {
   // CI_B: one beat in ms; the rhythm game counts in its own pulse (see nextRh)
   // CI_LEAD: the sound starts ~120 ms after play is called, so it lands on that next beat
   // CI_IN: the ball comes in before the first click
-  const CI_B = 1300, CI_LEAD = 130, CI_IN = 650, CI_VOL = [1, .55, .25];
+  const UD_B = 1000, CI_B = 1300, CI_LEAD = 130, CI_IN = 650, CI_VOL = [1, .55, .25];
   let ciT = [], ciAnim = null;
   function ciClear(){ ciT.forEach(clearTimeout); ciT = []; if(ciAnim && !ciAnim.landed){ ciAnim.stop(); ciAnim = null; }
     document.querySelectorAll('.screen.counting').forEach(e => e.classList.remove('counting')); }
@@ -1040,7 +1053,7 @@ const STR = {
     $('micWhy').textContent = kind === 'skipped' ? '' : STR.mic.deniedHow;
     $('micOn').textContent = STR.next; $('micOn').className = 'btn g'; $('micOn').dataset.mode = 'go'; $('micSkip').hidden = true; say($('micH').textContent + '. ' + $('micSub').textContent); guard(); }
   $('micOn').onclick = async () => { if(guarded()) return;
-    if($('micOn').dataset.mode === 'go'){ nextRh(); return; }
+    if($('micOn').dataset.mode === 'go'){ if(endStage(4) || endStage(5)) return; nextRh(); return; }
     $('micOn').disabled = true; const r = await startMic(); $('micOn').disabled = false; if(st.screen !== 'scMic'){ if(r === 'on'){ stopMic(); } return; }
     if(r === 'on'){ st.mic = 'on'; st.run.rh.tap = false; $('micOn').disabled = true; $('micSub').textContent = STR.mic.cal; $('micSkip').hidden = true; await calibrate(); $('micOn').disabled = false; if(st.screen !== 'scMic') return; if(st.jump === 4){ st.jump = 0; nextMel(); } else if(st.jump === 5){ st.jump = 0; nextRh(); } else nextSing(); } else noMic(r === 'denied' ? 'denied' : 'none'); };
   $('micSkip').onclick = () => noMic('skipped');
@@ -1076,7 +1089,7 @@ const STR = {
     return s; }
   function singIdle(){ $('singArt').innerHTML = tunerSvg(); $('singHeard').hidden = true; $('singWas').hidden = true; ear('sing', false); }
   // practice → „Acum începe testul” → test: the same for every game
-  function showGo(g, then){ show('scGo'); $('goTag').textContent = STR.prac(NUM[g]).replace('Exersare', 'Test');
+  function showGo(g, then){ show('scGo'); $('goCir').innerHTML = goCirHtml(); $('goTag').textContent = STR.prac(NUM[g]).replace('Exersare', 'Test');
     $('goH').textContent = STR.go.h; $('goSub').textContent = STR.go.sub; $('goBtn').textContent = STR.go.btn; $('goBtn').onclick = () => { if(!guarded()) then(); };
     say(STR.go.h + '. ' + STR.go.sub); guard(); $('goBtn').focus({preventScroll: true}); }
   // the practice item of games 3–5, before the test
@@ -1086,7 +1099,7 @@ const STR = {
   function nextSing(){ clearTimers('screen'); const G = st.run.sing;
     if(pracDone(G)){ G.go = true; showGo('sing', nextSing); return; }
     let q; if(pracDue(G)){ G.prac = true; q = {m: 67, practice: true}; }
-    else { if(real(G).length >= G.total){ nextMel(); return; } q = genSing(real(G).length, real(G).map(x => x.m)); }
+    else { if(real(G).length >= G.total){ if(endStage(4)) return; nextMel(); return; } q = genSing(real(G).length, real(G).map(x => x.m)); }
     Object.assign(q, {done: false, ok: false, silent: 0, retried: false}); G.qs.push(q);
     show('scSing'); head('sing'); singIdle(); fb('sing', '', singHelp(q));
     $('singListen').hidden = false; $('singRetry').hidden = true; $('singNext').hidden = true; setMicBtn('sing', false);
@@ -1160,7 +1173,7 @@ const STR = {
   function nextMel(){ clearTimers('screen'); const G = st.run.mel; if(G.skipped){ nextRh(); return; }
     if(pracDone(G)){ G.go = true; showGo('mel', nextMel); return; }
     let q; if(pracDue(G)){ G.prac = true; q = {song: STR.pracIntro.melSong, frag: null, notes: [65, 67, 69], practice: true}; }
-    else { if(real(G).length >= G.total){ nextRh(); return; } q = genMel(real(G).length, real(G).map(x => x.frag)); }
+    else { if(real(G).length >= G.total){ if(endStage(5)) return; nextRh(); return; } q = genMel(real(G).length, real(G).map(x => x.frag)); }
     Object.assign(q, {done: false, got: 0, silent: 0}); G.qs.push(q);
     show('scMel'); head('mel'); $('contour').innerHTML = ''; ear('mel', false); $('melCir').removeAttribute('aria-label');
     fb('mel', '', melHelp(q)); $('melNext').hidden = true; $('melNote').hidden = false; $('melListen').hidden = false; setMicBtn('mel', false);
@@ -1267,7 +1280,7 @@ const STR = {
   function nextRh(){ clearTimers('screen'); const G = st.run.rh;
     if(pracDone(G)){ G.go = true; showGo('rh', nextRh); return; }
     let q; if(pracDue(G)){ G.prac = true; q = {id: 'eq4', ...RH.eq4, practice: true}; }
-    else { if(real(G).length >= G.total){ finish(); return; } q = genRh(real(G).length, real(G).map(x => x.id)); }
+    else { if(real(G).length >= G.total){ if(endStage(6)) return; finish(); return; } q = genRh(real(G).length, real(G).map(x => x.id)); }
     Object.assign(q, {done: false}); G.qs.push(q);
     show('scRh'); head('rh'); rhAnimStop(); $('rhArt').innerHTML = ''; fb('rh', '', rhHelp(q)); $('rhNext').hidden = true; $('rhListen').hidden = false; padState('wait');
     later(() => cue(st.run.rh, 'rhListen', () => playRh(), 2 * BEAT * 1000), 300, 'play'); }
@@ -1432,7 +1445,7 @@ const STR = {
     $('resCir').setAttribute('aria-label', STR.games.map((g, i) => `${g}, ${w[i] === null ? STR.words.skip : STR.words[w[i]]}.`).join(' '));
     say(head1 + '. ' + STR.games.map((g, i) => `${g}, ${w[i] === null ? STR.words.skip : STR.words[w[i]]}.`).join(' ') + ' ' + lead + ' ' + rest + (lv !== 1 || !weak.length || rec.raised || rec.raisedMel ? ' ' + tip : '') + ' ' + line + '.');
     if(move) later(() => resultShow(rec), 450); }
-  $('again').onclick = async () => { audio(); await loadPiano(); const kid = st.viewingLast && st.last ? !!st.last.kid : !!st.kid; st.kid = kid; st.viewingLast = false; st.jump = 0;
+  $('again').onclick = async () => { if(ETAPA){ location.reload(); return; } audio(); await loadPiano(); const kid = st.viewingLast && st.last ? !!st.last.kid : !!st.kid; st.kid = kid; st.viewingLast = false; st.jump = 0;
     st.run = newRun(kid); if(st.mic !== 'denied' && st.mic !== 'none') st.mic = 'off'; startEx('ud'); };
 
   // =====================================================================
