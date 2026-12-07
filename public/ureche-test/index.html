@@ -958,7 +958,7 @@ const STR = {
     E.ans = val; const ok = val === right, btns = [...$('exKeys').querySelectorAll('.sec')], good = btns.find(x => x.dataset.a === String(right));
     btns.forEach(x => secState(x, x === good ? 'ok off' : x === b ? 'no off' : 'dim off'));
     const k = right === 'up' ? 0 : right === 'down' ? 1 : 2, vd = ud ? (ok ? STR.ud.bravo : STR.ex.no[k]) : ok ? STR.ex.cntYes(right) : STR.ex.cntNo(right), tx = ok ? (ud ? STR.ud.right + ' ' + STR.ex.tx[k] : '') : ud ? STR.ex.more : STR.cnt.breakdown(right);
-    fb('ex', vd, tx); say(vd + '. ' + tx); FX.play($('exVd'), 'fx-pop');
+    fb('ex', vd, tx); say(vd + '. ' + tx); FX.play($('exVd'), 'fx-pop'); if(ud && ok) FX.party();
     $('exNext').hidden = false; guard(); later(exPlay, ud ? (ok ? 600 : 900) : afterSpeech(ok ? 300 : 700), 'play'); });
   $('exListen').onclick = () => exPlay();
   $('exNext').onclick = () => { if(guarded()) return; guard(400); const E = st.ex; E.i++;
@@ -986,7 +986,7 @@ const STR = {
     head(g); const vd = q.ok ? vdOk : vdNo, tx = q.ok ? txOk : txNo + extra;
     fb(g, vd, tx); say(vd + '. ' + tx); FX.play($(g + 'Vd'), 'fx-pop');
     $(g + 'Next').hidden = false; guard();
-    if(q.ok){ $(g + 'Listen').hidden = true; FX.from(good, 14, 80); later(go, 1500); } else $(g + 'Next').focus({preventScroll: true}); }
+    if(q.ok){ $(g + 'Listen').hidden = true; if(g === 'ud') FX.party(); else FX.from(good, 14, 80); later(go, g === 'ud' ? 2200 : 1500); } else $(g + 'Next').focus({preventScroll: true}); }
   keys($('udKeys'), b => { const q = cur(st.run.ud), k = q.dir === 'up' ? 0 : q.dir === 'down' ? 1 : 2; answer('ud', b.dataset.a, q.dir, STR.ud.bravo, STR.ud.right + ' ' + STR.ud.was[k], STR.no, STR.ud.was[k], nextUd); });
   $('udNext').onclick = () => { if(!guarded()) nextUd(); };
   $('udListen').onclick = () => playUd();
