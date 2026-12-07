@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
+import BlogCard from '../components/BlogCard.astro';
 
 const title = "Aurelian Epuraș | Pianist, compozitor și profesor de pian";
 const description = "Muzica este felul meu de a vorbi cu lumea. Te invit în universul meu artistic să asculți compozițiile mele și să descoperi povestea din spatele fiecărei note.";
@@ -13,6 +14,11 @@ const [posts, videos, photos] = await Promise.all([
   getCollection('gallery'),
 ]);
 
+// ultimele 3 articole, cu link direct de pe prima pagină
+const latestPosts = [...posts]
+  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
+  .slice(0, 3);
+
 const stats = [
   { value: '37+', label: 'ani în dialog cu pianul' },
   { value: String(posts.length), label: 'povești pe blog' },
@@ -21,9 +27,9 @@ const stats = [
 ];
 
 const paths = [
-  { href: '/muzica', img: 'muzica', title: 'Muzica mea', text: 'Ascultă albumele și piesele originale.' },
-  { href: '/foto', img: 'galerie', title: 'Galerie foto', text: 'Momente din concerte și viața de artist.' },
-  { href: '/blog', img: 'blog', title: 'Articole din blog', text: 'Gânduri despre muzică, creație și viață.' },
+  { href: '/muzica/', img: 'muzica', title: 'Muzica mea', text: 'Ascultă albumele și piesele originale.' },
+  { href: '/foto/', img: 'galerie', title: 'Galerie foto', text: 'Momente din concerte și viața de artist.' },
+  { href: '/blog/', img: 'blog', title: 'Articole din blog', text: 'Gânduri despre muzică, creație și viață.' },
 ];
 ---
 
@@ -92,21 +98,21 @@ const paths = [
               "position": 1,
               "name": "Muzica mea",
               "description": "Ascultă albumele și piesele originale",
-              "url": "https://aurelianepuras.github.io/muzica"
+              "url": "https://aurelianepuras.github.io/muzica/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Galerie foto",
               "description": "Momente din concerte și viața de artist",
-              "url": "https://aurelianepuras.github.io/foto"
+              "url": "https://aurelianepuras.github.io/foto/"
             },
             {
               "@type": "ListItem",
               "position": 3,
               "name": "Articole din blog",
               "description": "Gânduri despre muzică, creație și viață",
-              "url": "https://aurelianepuras.github.io/blog"
+              "url": "https://aurelianepuras.github.io/blog/"
             }
           ]
         }
@@ -129,8 +135,8 @@ const paths = [
       <p class="hero-sub"><span>pianist / compozitor / profesor</span></p>
       <p class="hero-p">Tot ce vezi aici vine din viață, din bucurii, doruri și momente care m-au schimbat.</p>
       <div class="hero-ctas">
-        <a href="/muzica" class="btn-solid"><span aria-hidden="true">▶︎</span> Ascultă albumul 13</a>
-        <a href="/contact" class="btn-line">Concerte și evenimente <span aria-hidden="true">↗︎</span></a>
+        <a href="/muzica/" class="btn-solid"><span aria-hidden="true">▶︎</span> Ascultă albumul 13</a>
+        <a href="/contact/" class="btn-line">Concerte și evenimente <span aria-hidden="true">↗︎</span></a>
       </div>
       <dl class="hero-stats">
         {stats.map((st) => (
@@ -172,6 +178,28 @@ const paths = [
     </div>
   </section>
 
+  <section class="home-section latest-sec">
+    <div class="head-row">
+      <div>
+        <p class="eyebrow">Din blog</p>
+        <h2 class="h2">Cele mai noi <em>povești</em></h2>
+      </div>
+      <a href="/blog/" class="link-u">Toate articolele ↗︎</a>
+    </div>
+    <div class="grid-cards">
+      {latestPosts.map((post) => (
+        <BlogCard
+          title={post.data.title}
+          slug={post.slug}
+          description={post.data.description}
+          cover_image={post.data.cover_image}
+          author={post.data.author || 'Aurelian Epuraș'}
+          date={new Date(post.data.date)}
+        />
+      ))}
+    </div>
+  </section>
+
   <section class="home-section projects-sec">
     <div class="head-row">
       <div>
@@ -202,6 +230,7 @@ const paths = [
 
   <style>
     /* ===== proiecte ===== */
+    .latest-sec { padding-top: 0; }
     .projects-sec { padding-top: 0; }
     .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: clamp(24px, 3vw, 40px); }
     .project { display: flex; flex-direction: column; background: var(--bg-2); box-shadow: 0 28px 56px -30px var(--shadow); transition: box-shadow .5s var(--ease), transform .5s var(--ease); }

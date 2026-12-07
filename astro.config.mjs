@@ -5,9 +5,26 @@ import react from '@astrojs/react';
 import markdoc from '@astrojs/markdoc';
 import keystatic from '@keystatic/astro';
 import sitemap from '@astrojs/sitemap';
-import { readFileSync, writeFileSync, existsSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'fs';
 import { join } from 'path';
 
+
+// Data fiecărui articol (din câmpul „date”), ca harta site-ului să-i spună lui Google ce e nou
+function blogDates() {
+  const dir = join(process.cwd(), 'src', 'content', 'blog');
+  const dates = {};
+  if (!existsSync(dir)) return dates;
+  for (const slug of readdirSync(dir)) {
+    const file = join(dir, slug, 'index.mdoc');
+    if (!existsSync(file)) continue;
+    const m = readFileSync(file, 'utf8').match(/^date:\s*['"]?([^'"\n]+)/m);
+    const d = m ? new Date(m[1]) : null;
+    if (d && !isNaN(d.getTime())) dates[slug] = d;
+  }
+  return dates;
+}
+const BLOG_DATES = blogDates();
+const NEWEST_POST = Object.values(BLOG_DATES).sort((a, b) => b - a)[0];
 
 // Detectăm mediul pentru a NU încărca Keystatic în producție
 const isProduction = process.env.NODE_ENV === 'production';
@@ -29,7 +46,15 @@ export default defineConfig({
     ...(!isProduction ? [keystatic()] : []),
 
     // Paginile legale nu au ce căuta în harta site-ului trimisă la Google
-    sitemap({ filter: (page) => !/\/(confidentialitate|cookies)\/$/.test(page) })
+    sitemap({
+      filter: (page) => !/\/(confidentialitate|cookies)\/$/.test(page),
+      serialize(item) {
+        const m = item.url.match(/\/blog\/([^/]+)\/$/);
+        if (m && BLOG_DATES[m[1]]) item.lastmod = BLOG_DATES[m[1]].toISOString();
+        else if (/^\/(blog\/(\d+\/)?)?$/.test(new URL(item.url).pathname) && NEWEST_POST) item.lastmod = NEWEST_POST.toISOString();
+        return item;
+      }
+    })
   ],
 
   output: 'static',

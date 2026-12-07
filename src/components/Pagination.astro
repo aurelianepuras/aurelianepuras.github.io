@@ -7,8 +7,8 @@ interface Props {
 
 const { currentPage, totalPages, baseUrl } = Astro.props;
 
-const prevUrl = currentPage > 1 ? (currentPage === 2 ? baseUrl : `${baseUrl}/${currentPage - 1}`) : null;
-const nextUrl = currentPage < totalPages ? `${baseUrl}/${currentPage + 1}` : null;
+const prevUrl = currentPage > 1 ? (currentPage === 2 ? `${baseUrl}/` : `${baseUrl}/${currentPage - 1}/`) : null;
+const nextUrl = currentPage < totalPages ? `${baseUrl}/${currentPage + 1}/` : null;
 
 const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
@@ -48,7 +48,7 @@ const visiblePages = pages.slice(startPage - 1, endPage);
 
     {visiblePages.map((page) => {
       const isActive = page === currentPage;
-      const pageUrl = page === 1 ? baseUrl : `${baseUrl}/${page}`;
+      const pageUrl = page === 1 ? `${baseUrl}/` : `${baseUrl}/${page}/`;
 
       return isActive ? (
         <span class="pg-btn on" aria-current="page">

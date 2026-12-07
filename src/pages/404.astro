@@ -16,7 +16,7 @@ import Layout from '../layouts/Layout.astro';
           <p class="lead nf-lead">Melodia pe care o cauți nu e pe acest album. Poate a fost mutată sau adresa e scrisă greșit.</p>
           <div class="hero-ctas nf-ctas">
             <a href="/" class="btn-solid">Înapoi acasă</a>
-            <a href="/muzica" class="btn-line">Ascultă muzica <span aria-hidden="true">↗︎</span></a>
+            <a href="/muzica/" class="btn-line">Ascultă muzica <span aria-hidden="true">↗︎</span></a>
           </div>
         </div>
       </div>
@@ -26,11 +26,11 @@ import Layout from '../layouts/Layout.astro';
   <section class="page">
     <nav class="rows" aria-label="Pagini">
       {[
-        { href: '/biografie', title: 'Biografie', text: 'Drumul meu prin muzică, de la Petroșani la Corsica și înapoi.' },
-        { href: '/foto', title: 'Galerie foto', text: 'Momente din concerte și din culisele lor.' },
-        { href: '/video', title: 'Video', text: 'Concerte live și sesiuni de studio.' },
-        { href: '/blog', title: 'Blog', text: 'Povești scrise despre muzică, oameni și locuri.' },
-        { href: '/contact', title: 'Contact', text: 'Concerte, evenimente și colaborări.' },
+        { href: '/biografie/', title: 'Biografie', text: 'Drumul meu prin muzică, de la Petroșani la Corsica și înapoi.' },
+        { href: '/foto/', title: 'Galerie foto', text: 'Momente din concerte și din culisele lor.' },
+        { href: '/video/', title: 'Video', text: 'Concerte live și sesiuni de studio.' },
+        { href: '/blog/', title: 'Blog', text: 'Povești scrise despre muzică, oameni și locuri.' },
+        { href: '/contact/', title: 'Contact', text: 'Concerte, evenimente și colaborări.' },
       ].map((l) => (
         <a href={l.href} class="row-card">
           <div><h3>{l.title}</h3><p>{l.text}</p></div>
