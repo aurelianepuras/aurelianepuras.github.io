@@ -108,6 +108,7 @@ h2{font:700 clamp(30px,9vw,38px)/1.05 var(--display)}
 .fb.ok{color:var(--good)}.fb.no{color:var(--ink)}.fb.al{color:var(--almost)}
 .fb small{display:block;font:500 16px/1.35 var(--body);color:var(--muted);margin-top:3px}
 .fb .nm{font:500 15px var(--body);color:var(--muted)}
+#soundHelp{margin-top:-8px}
 .listen{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:var(--accent-ink);font:600 18px var(--body);padding:8px 10px;min-height:44px}
 .listen[disabled]{opacity:.45}
 
@@ -360,7 +361,7 @@ h2{font:700 clamp(30px,9vw,38px)/1.05 var(--display)}
       <p class="sub" id="startSub"></p>
       <button class="sst" id="startStairs"><span><i>1</i><b></b></span><span><i>2</i><b></b></span><span><i>3</i><b></b></span><span><i>4</i><b></b></span><span><i>5</i><b></b></span><em class="ball" id="startBall" aria-hidden="true"></em></button>
       <button class="listen" id="soundCheck"></button>
-      <p class="sub small" id="soundHelp" hidden></p>
+      <p class="sub small" id="soundHelp"></p>
     </div>
     <div class="foot"><button class="btn" id="begin"></button><button class="btn ghost" id="beginKid"><span id="beginKidT"></span></button></div>
   </section>
@@ -571,7 +572,7 @@ const STR = {
   brand: 'Ureche', loading: 'Se încarcă…',
   start: { h: 'Ai ureche<br>muzicală?', sub: 'Cinci jocuri scurte, cam trei minute. Fără note, fără teorie.', go: 'Fac eu testul', lastL: 'Ultimul rezultat', lastKid: 'copilul', kid: 'Îl face copilul meu · 6–9 ani', kidNote: 'Stați lângă copil și citiți-i întrebările. Sunetele le ascultă el.', last: (v, d) => `Ultimul rezultat: ${v} (${d})`,
     probes: ['Sus–jos', 'Câte note', 'Cântă', 'Melodia', 'Ritmul'], stairsAria: 'Cele cinci jocuri, ca niște trepte. Atinge ca să auzi pianul.',
-    check: 'Auzi pianul? Atinge treptele.', checkAgain: 'Ascultă iar pianul', checkHelp: 'N-ai auzit? Dă volumul mai tare și scoate telefonul de pe silențios.' },
+    check: 'Verifică sunetul: atinge treptele', checkHelp: 'Nu se aude pianul? Scoate telefonul de pe silențios.' },
   games: ['Sus sau jos', 'Câte note auzi', 'Cântă ce auzi', 'Ține minte melodia', 'Aplaudă ritmul'],
   tag: (g, i, n) => `Jocul ${g} · ${i} din ${n}`,
   rule: 'Trei întrebări. Dacă greșești una, mai primești două, ca să nu decidă norocul.',
@@ -980,7 +981,7 @@ const STR = {
     [60, 62, 64, 65, 67].forEach((m, i) => { piano(m, t + i * .2, i === 4 ? .9 : .3, .9);
       later(() => { startBall(i); steps.forEach((x, k) => x.classList.toggle('hop', k === i)); }, i * 200 + 50, 'play'); });
     later(() => { steps.forEach(x => x.classList.remove('hop')); startBall(0); }, 1900, 'play');
-    $('soundCheck').classList.add('heard'); $('soundCheck').querySelector('span').textContent = STR.start.checkAgain; $('soundHelp').hidden = false; };
+    $('soundCheck').classList.add('heard'); };
   $('soundCheck').onclick = hop; $('startStairs').onclick = hop;
   $('seeLast').onclick = async () => { openSheet(false); audio(); loadPiano(); st.viewingLast = true; show('scRes'); renderResult(st.last); };
   ['stLo', 'stHi'].forEach(id => $(id).addEventListener('click', () => { audio(); const b = $(id); piano(+b.dataset.m, ctx.currentTime + .02, 1.1, .9); b.classList.add('play'); setTimeout(() => b.classList.remove('play'), 600); }));
