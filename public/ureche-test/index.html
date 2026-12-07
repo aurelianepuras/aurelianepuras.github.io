@@ -234,6 +234,8 @@ h2{font:700 clamp(30px,9vw,38px)/1.05 var(--display)}
 .sheet.open{transform:translate(-50%,0);visibility:visible}
 .sheet h2{margin:0 0 16px;font:800 24px var(--display);letter-spacing:.06em;text-transform:uppercase}
 .set{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:16px}
+.lastres{width:100%;border:0;background:var(--accent2);border-radius:12px;padding:10px 14px;margin:4px 0 8px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.lastres .v{display:flex;flex-direction:column;align-items:flex-end;text-align:right}.lastres b{font-weight:700}.lastres small{color:var(--muted);font-size:13px}
 .seg{display:flex;background:var(--soft);border-radius:6px;padding:4px}
 .seg button{border:0;background:transparent;height:40px;padding:0 12px;border-radius:4px;font:500 15px var(--body)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -360,7 +362,7 @@ h2{font:700 clamp(30px,9vw,38px)/1.05 var(--display)}
       <button class="listen" id="soundCheck"></button>
       <p class="sub small" id="soundHelp" hidden></p>
     </div>
-    <div class="foot"><button class="btn" id="begin"></button><button class="btn ghost" id="beginKid"><span id="beginKidT"></span></button><button class="linkbtn" id="seeLast" hidden></button></div>
+    <div class="foot"><button class="btn" id="begin"></button><button class="btn ghost" id="beginKid"><span id="beginKidT"></span></button></div>
   </section>
 
   <!-- 1a up/down: learn -->
@@ -506,6 +508,7 @@ h2{font:700 clamp(30px,9vw,38px)/1.05 var(--display)}
 <div class="scrim" id="scrim"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" aria-hidden="true">
   <h2 id="setTitle"></h2>
+  <button class="set lastres" id="seeLast" hidden><span id="seeLastL"></span><span class="v"><b id="seeLastV"></b><small id="seeLastD"></small></span></button>
   <div class="set"><span id="sTheme"></span><div class="seg" id="themeSeg"><button data-v="auto"></button><button data-v="day"></button><button data-v="night"></button></div></div>
   <div class="set"><span id="sA4"></span><div class="stepper"><button id="aMinus"></button><output id="aOut"></output><button id="aPlus"></button></div></div>
   <p class="pro" id="sA4Info"></p>
@@ -566,7 +569,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address is
 // every text of the app, in one place
 const STR = {
   brand: 'Ureche', loading: 'Se încarcă…',
-  start: { h: 'Ai ureche<br>muzicală?', sub: 'Cinci jocuri scurte, cam trei minute. Fără note, fără teorie.', go: 'Fac eu testul', kid: 'Îl face copilul meu · 6–9 ani', kidNote: 'Stați lângă copil și citiți-i întrebările. Sunetele le ascultă el.', last: (v, d) => `Ultimul rezultat: ${v} (${d})`,
+  start: { h: 'Ai ureche<br>muzicală?', sub: 'Cinci jocuri scurte, cam trei minute. Fără note, fără teorie.', go: 'Fac eu testul', lastL: 'Ultimul rezultat', lastKid: 'copilul', kid: 'Îl face copilul meu · 6–9 ani', kidNote: 'Stați lângă copil și citiți-i întrebările. Sunetele le ascultă el.', last: (v, d) => `Ultimul rezultat: ${v} (${d})`,
     probes: ['Sus–jos', 'Câte note', 'Cântă', 'Melodia', 'Ritmul'], stairsAria: 'Cele cinci jocuri, ca niște trepte. Atinge ca să auzi pianul.',
     check: 'Auzi pianul? Atinge treptele.', checkAgain: 'Ascultă iar pianul', checkHelp: 'N-ai auzit? Dă volumul mai tare și scoate telefonul de pe silențios.' },
   games: ['Sus sau jos', 'Câte note auzi', 'Cântă ce auzi', 'Ține minte melodia', 'Aplaudă ritmul'],
@@ -959,7 +962,10 @@ const STR = {
 
   // ---------- start ----------
   const fmtDate = ts => { const d = new Date(ts); return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; };
-  function renderStart(){ const L = st.last; $('seeLast').hidden = !L; if(L) $('seeLast').textContent = STR.start.last((L.kid ? STR.res.kidLevels : STR.res.levels)[L.level].replace(/\.$/, ''), fmtDate(L.at)); }
+  // the last result lives in the menu (Relu, 7 dec): the start screen stays clean
+  function renderStart(){ const L = st.last; $('seeLast').hidden = !L; $('seeLastL').textContent = STR.start.lastL;
+    if(L){ $('seeLastV').textContent = STR.res.steps[L.level] + (L.kid ? ' · ' + STR.start.lastKid : ''); $('seeLastD').textContent = fmtDate(L.at);
+      $('seeLast').setAttribute('aria-label', STR.start.last((L.kid ? STR.res.kidLevels : STR.res.levels)[L.level].replace(/\.$/, ''), fmtDate(L.at))); } }
   async function begin(kid){ const b = kid ? $('beginKidT') : $('begin'); audio(); b.textContent = STR.loading; $('begin').disabled = $('beginKid').disabled = true; await loadPiano();
     $('begin').disabled = $('beginKid').disabled = false; $('begin').textContent = STR.start.go; $('beginKidT').textContent = STR.start.kid;
     st.kid = kid; st.run = newRun(kid); st.viewingLast = false; $('learnKid').hidden = !kid;
@@ -976,7 +982,7 @@ const STR = {
     later(() => { steps.forEach(x => x.classList.remove('hop')); startBall(0); }, 1900, 'play');
     $('soundCheck').classList.add('heard'); $('soundCheck').querySelector('span').textContent = STR.start.checkAgain; $('soundHelp').hidden = false; };
   $('soundCheck').onclick = hop; $('startStairs').onclick = hop;
-  $('seeLast').onclick = async () => { audio(); loadPiano(); st.viewingLast = true; show('scRes'); renderResult(st.last); };
+  $('seeLast').onclick = async () => { openSheet(false); audio(); loadPiano(); st.viewingLast = true; show('scRes'); renderResult(st.last); };
   ['stLo', 'stHi'].forEach(id => $(id).addEventListener('click', () => { audio(); const b = $(id); piano(+b.dataset.m, ctx.currentTime + .02, 1.1, .9); b.classList.add('play'); setTimeout(() => b.classList.remove('play'), 600); }));
   $('learnGo').onclick = () => startEx('ud');
 
@@ -1404,7 +1410,7 @@ const STR = {
   // =====================================================================
   // ---------- settings ----------
   const sheet = $('sheet'), scrim = $('scrim');
-  function openSheet(o){ sheet.classList.toggle('open', o); scrim.classList.toggle('open', o); sheet.setAttribute('aria-hidden', !o); if(o) sheet.scrollTop = 0; else disarmReset(); (o ? $('closeSettings') : $('openSettings')).focus({preventScroll: true}); }
+  function openSheet(o){ if(o) renderStart(); sheet.classList.toggle('open', o); scrim.classList.toggle('open', o); sheet.setAttribute('aria-hidden', !o); if(o) sheet.scrollTop = 0; else disarmReset(); (o ? $('closeSettings') : $('openSettings')).focus({preventScroll: true}); }
   $('openSettings').onclick = () => openSheet(true); $('closeSettings').onclick = () => openSheet(false); scrim.onclick = () => openSheet(false);
   $('themeSeg').onclick = e => { const v = e.target.dataset.v; if(!v) return; st.theme = v; store.set('theme', v); applyTheme(); };
   function renderA(){ $('aOut').textContent = STR.set.hz(st.a4); }
