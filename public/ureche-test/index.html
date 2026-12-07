@@ -924,7 +924,23 @@ const STR = {
     $('goSub').innerHTML = 'Aflăm împreună cum aude urechea ta muzica. Nu trebuie să știi note.<br>La fiecare joc, întâi încercăm o dată, ca să vezi cum merge. Nu se punctează.';
     $('goBtn').textContent = 'Începem'; $('goBtn').onclick = () => { if(!guarded()) show('scLearn'); }; say('Bine ai venit. ' + $('goSub').textContent); guard(); $('goBtn').focus({preventScroll: true}); }
   function bravo(good, g){ const keys = $(g + 'Keys'); keys.classList.remove('go'); void keys.getBoundingClientRect(); keys.classList.add('go'); good.classList.add('pop'); $(g + 'Next').className = 'btn';
-    const t = audio() + .03; piano(79, t, .25, .3); [72, 76, 79, 84].forEach(m => piano(m, t + .14, .9, .2)); later(confetti, 140); }
+    const t = audio() + .03; piano(79, t, .25, .3); [72, 76, 79, 84].forEach(m => piano(m, t + .14, .9, .2)); later(confetti2, 140);
+    const key = () => g === 'ex' ? st.ex.i : st.run.ud.qs.length, k0 = key(), sc = st.screen; later(() => { if(st.screen === sc && key() === k0) press($(g + 'Next')); }, 2600); }
+  function confetti2(){ if(FX.calm()) return; const fx = $('fx'); if(!fx) return; const w = innerWidth, h = innerHeight, R = (a, b) => a + Math.random() * (b - a), cs = getComputedStyle(document.documentElement);
+    const COL = shuffle(['--accent', '--accent', '--ink', '--muted']).slice(0, 2 + rnd(3)).map(v => cs.getPropertyValue(v));
+    const mode = rnd(6), n = Math.round(R(40, 105)) * (mode === 5 ? .5 : 1), size = R(.7, 1.2), speed = R(.8, 1.45), round = Math.random() * .7, strips = Math.random() * .4, side = rnd(2), ox = R(.2, .8) * w, oy = R(.3, .6) * h;
+    const tr = (p, r) => `translate(${p[0]}px,${p[1]}px) rotate(${r}deg)`;
+    for(let i = 0; i < n; i++){ const p = document.createElement('i'), isRound = Math.random() < round, s = R(5, 11) * size * (mode === 5 ? 1.3 : 1); if(isRound) p.className = 'c';
+      p.style.width = s + 'px'; p.style.height = (isRound ? s : Math.random() < strips ? s * .3 : s * .6) + 'px'; p.style.background = COL[rnd(COL.length)]; fx.appendChild(p);
+      let a, b, c, launch = false, dur, delay;
+      if(mode === 0 || mode === 5){ const x = R(0, w), sw = mode ? 90 : 60; a = [x, R(-.25, 0) * h - 20]; b = [x + R(-sw, sw), h * .5]; c = [x + R(-sw, sw), h + 30]; dur = mode ? R(5000, 8000) : R(3200, 5400); delay = R(0, mode ? 1500 : 700); }
+      else if(mode === 1){ const ang = R(0, 6.283), d = R(60, Math.max(w, h) * .6); a = [ox, oy]; b = [ox + Math.cos(ang) * d, oy + Math.sin(ang) * d * .8 - 40]; c = [b[0] + R(-50, 50), h + 30]; launch = true; dur = R(2600, 4600); delay = R(0, 120); }
+      else if(mode === 2){ const from = i % 2; a = [from ? w + 10 : -10, h * R(.75, 1)]; b = [from ? w - R(.1, .9) * w : R(.1, .9) * w, R(.05, .55) * h]; c = [b[0] + R(-70, 70), h + 30]; launch = true; dur = R(3000, 5000); delay = R(0, 300); }
+      else if(mode === 3){ a = [side ? w + 20 : -20, R(-.2, .7) * h]; c = [side ? -40 : w + 40, a[1] + R(.3, .9) * h]; b = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + R(-40, 40)]; dur = R(2800, 5200); delay = R(0, 1200); }
+      else { a = [ox, h + 10]; b = [ox + R(-.5, .5) * w, R(.05, .5) * h]; c = [b[0] + (b[0] - ox) * .4, h + 30]; launch = true; dur = R(3000, 4800); delay = R(0, 500); }
+      const rot = R(-900, 900), o = R(.28, .55);
+      p.animate([{transform: tr(a, 0), opacity: o, easing: launch ? 'cubic-bezier(.1,.75,.3,1)' : 'linear'}, {transform: tr(b, rot / 2), opacity: o, offset: launch ? R(.22, .35) : .5, easing: launch ? 'cubic-bezier(.45,0,.9,.6)' : 'linear'}, {transform: tr(c, rot), opacity: o * .8}],
+        {duration: dur * speed, delay, fill: 'backwards'}).onfinish = () => p.remove(); } }
   function confetti(){ if(FX.calm()) return; const fx = $('fx'); if(!fx) return; const w = innerWidth, h = innerHeight, cs = getComputedStyle(document.documentElement), COL = [cs.getPropertyValue('--accent'), cs.getPropertyValue('--ink'), cs.getPropertyValue('--accent'), cs.getPropertyValue('--muted')];
     for(let i = 0; i < 110; i++){ const p = document.createElement('i'); if(Math.random() < .4) p.className = 'c'; const s = 6 + Math.random() * 8; p.style.width = s + 'px'; p.style.height = (p.className ? s : s * .6) + 'px'; p.style.background = COL[i % COL.length]; fx.appendChild(p);
       const x = Math.random() * w, sway = (Math.random() - .5) * 120, rot = (Math.random() - .5) * 900, dur = 3200 + Math.random() * 2200, y0 = -20 - Math.random() * h * .25;
