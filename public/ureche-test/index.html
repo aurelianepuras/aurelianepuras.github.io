@@ -315,7 +315,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     <p class="tag" id="singTag"></p>
     <p class="q" id="singQ"></p>
     <div class="zone"><div class="cir"><svg viewBox="0 0 342 296" id="singCir" role="img"><g class="ring" id="singDots" role="img"></g><g class="art" id="singArt"></g><circle class="cdisc" cx="171" cy="148" r="132"/></svg>
-      <div class="cin"><div class="ear" id="singEar" hidden><b class="cbig livel" id="singLive"></b><div class="meter" id="singMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><b class="cbig xl" id="singHeard" hidden></b></div></div></div>
+      <div class="cin"><div class="ear" id="singEar" hidden><b class="cbig livel" id="singLive"></b><div class="meter" id="singMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><b class="cbig xl" id="singHeard" hidden></b><p class="cnote" id="singWas" hidden></p></div></div></div>
     <div class="exp"><p class="vd" id="singVd" aria-hidden="true"></p><p class="tx" id="singTx" aria-hidden="true"></p><button class="listen" id="singListen"></button></div>
     <div class="foot"><button class="btn g" id="singRetry" hidden></button><button class="btn" id="singMic"></button><button class="btn g" id="singNext" hidden></button></div>
   </section>
@@ -449,6 +449,7 @@ const STR = {
   sing: { q: 'Ascultă, apoi cântă sunetul.', listen: 'Ascultă sunetul', target: 'sunetul', lblUp: 'mai sus', lblDn: 'mai jos', micAria: 'Cântă acum', stopAria: 'Gata, am cântat',
     note: 'Merge și o octavă mai jos sau mai sus, pe vocea ta.', ready: 'Atinge microfonul și cântă.', now: 'Ține sunetul cam o secundă.', names: ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'],
     heard: (h, c, tg) => `Am auzit ${h}${Math.abs(c) >= 5 ? `, cu ${Math.abs(c)}${Math.abs(c) >= 20 ? ' de' : ''} cenți mai ${c > 0 ? 'sus' : 'jos'}` : ''}. Sunetul era ${tg}.`,
+    heardShort: (h, c) => `Am auzit ${h}${Math.abs(c) >= 5 ? `, cu ${Math.abs(c)}${Math.abs(c) >= 20 ? ' de' : ''} cenți mai ${c > 0 ? 'sus' : 'jos'}` : ', chiar pe sunet'}.`, was: tg => `Sunetul era ${tg}`,
     ok: 'Ai nimerit sunetul', no: 'De data asta n-a ieșit',
     high: h => `Vocea a fost ${h === 1 ? 'puțin ' : h === 3 ? 'mult ' : ''}mai sus. Coboară ${h === 1 ? 'puțin ' : ''}și mai încearcă.`, low: h => `Vocea a fost ${h === 1 ? 'puțin ' : h === 3 ? 'mult ' : ''}mai jos. Urcă ${h === 1 ? 'puțin ' : ''}și mai încearcă.`,
     wobble: 'Vocea n-a stat pe un sunet. Ține-l drept, fără grabă.', retry: 'Mai încearcă',
@@ -804,13 +805,15 @@ const STR = {
   // Some phones (iPhone Safari above all) read the microphone at a slightly wrong speed once it is opened, so every note comes out
   // too high or too low by the same amount. Once, when the microphone opens, the app plays La and listens to itself: what the
   // microphone hears minus what was played is this phone's correction (only between 25 and 300 cents; otherwise none).
-  let cal = 0;
+  let cal = 0, calN = 0;
   function calibrate(){ return new Promise(done => { if(!analyser || !ctx){ done(); return; }
     stopAll(); const t0 = audio() + .05, reads = []; piano(69, t0, 1.3, .9);
     const tick = () => { if(!analyser || !ctx){ done(); return; } const now = ctx.currentTime;
       if(now > t0 + .3 && now < t0 + 1.2){ analyser.getFloatTimeDomainData(buf); const f = detect(buf, ctx.sampleRate, 300, 650); if(f > 0) reads.push(1200 * Math.log2(f / freq(69))); }
       if(now < t0 + 1.3) requestAnimationFrame(tick);
-      else { const m = reads.length >= 6 ? median(reads) : 0; cal = Math.abs(m) >= 25 && Math.abs(m) <= 300 ? Math.round(m) : 0; done(); } };
+      else { const m = median(reads), near = reads.filter(x => Math.abs(x - m) <= 20).length; calN = reads.length;
+        // a voice or a noise in the room during this second gives readings that do not agree: then no correction at all
+        cal = reads.length >= 10 && near >= .8 * reads.length && Math.abs(m) >= 25 && Math.abs(m) <= 300 ? Math.round(m) : 0; done(); } };
     requestAnimationFrame(tick); }); }
   function abortListen(){ if(!listen) return; const L = listen; listen = null; if(L.abort) L.abort(); }
 
@@ -1057,7 +1060,7 @@ const STR = {
     if(fr){ const n = Math.min(10, fr.length); for(let k = 0; k < n; k++){ const f = fr[Math.floor(k * (fr.length - 1) / Math.max(1, n - 1))], [x, y] = P(120, DEV_A(f[1])); s += dot(x, y, 3 + k * .5, 'f-ink', `opacity="${(.1 + k * .05).toFixed(2)}"`); }
       const [x, y] = P(120, DEV_A(d)); s += dot(x, y, 12); }
     return s; }
-  function singIdle(){ $('singArt').innerHTML = tunerSvg(); $('singHeard').hidden = true; ear('sing', false); }
+  function singIdle(){ $('singArt').innerHTML = tunerSvg(); $('singHeard').hidden = true; $('singWas').hidden = true; ear('sing', false); }
   // practice → „Acum începe testul” → test: the same for every game
   function showGo(g, then){ show('scGo'); $('goTag').textContent = STR.prac(NUM[g]).replace('Exersare', 'Test');
     $('goH').textContent = STR.go.h; $('goSub').textContent = STR.go.sub; $('goBtn').textContent = STR.go.btn; $('goBtn').onclick = () => { if(!guarded()) then(); };
@@ -1074,8 +1077,9 @@ const STR = {
     show('scSing'); head('sing'); singIdle(); fb('sing', '', singHelp(q));
     $('singListen').hidden = false; $('singRetry').hidden = true; $('singNext').hidden = true; setMicBtn('sing', false);
     later(() => cue(st.run.sing, 'singListen', playSing), 300, 'play'); $('singMic').focus({preventScroll: true}); }
-  // folds an octave lower or higher onto the target: a man may sing it an octave down, a child an octave up
-  function singDev(f, target){ const c = 1200 * Math.log2(f / freq(target)); const k = Math.max(-1, Math.min(1, Math.round(c / 1200))); return {d: c - 1200 * k, oct: k}; }
+  // any octave is good (SPEC: „orice octavă e bună dacă sunetul e curat”): the voice is folded onto the nearest octave of the target.
+  // A man sings it an octave down, a child an octave up, and a low, creaky voice may be read one octave lower still
+  function singDev(f, target){ const c = 1200 * Math.log2(f / freq(target)); const k = Math.round(c / 1200); return {d: c - 1200 * k, oct: k}; }
   function startSing(){ const G = st.run.sing, q = cur(G); if(!q || q.done || listen) return;
     clearTimers('play'); if(!q.played) playSing(); else stopAll(); const wait = quietIn(); setMicBtn('sing', true); singIdle(); fb('sing', '', STR.sing.now); $('singListen').hidden = true; $('singNext').hidden = true;
     const from = ctx.currentTime + wait / 1000;
@@ -1085,7 +1089,8 @@ const STR = {
       abort(){ setMicBtn('sing', false); ear('sing', false); $('singListen').hidden = false; fb('sing', '', singHelp(q)); } };
     listen.stopAfter = performance.now() + wait + 700; later(() => goLive('sing'), wait, 'play'); }
   function singFrame(f, now){ const L = listen; if(!L || L.kind !== 'sing') return;
-    if(f > 0){ const {d, oct} = singDev(f, L.q.m); if(!L.first) L.first = now; L.lastV = now; L.frames.push([now - L.t0, d, oct]); } }
+    if(f > 0){ const {d, oct} = singDev(f, L.q.m); L.lastV = now; L.frames.push([now - L.t0, d, oct]);
+      if(!L.first){ L.frames = L.frames.filter(x => now - L.t0 - x[0] <= .2); if(L.frames.length >= 3) L.first = L.t0 + L.frames[0][0]; } } }
   // the judge listens like a teacher: the attack is ignored (first 0.2 s), a trembling voice is smoothed, and the longest steady stretch decides
   function judgeSing(fr){ if(fr.length < 4) return null;
     const t0 = fr[0][0]; let a = fr.filter(x => x[0] - t0 >= .2); if(a.length < 4) a = fr;
@@ -1103,12 +1108,13 @@ const STR = {
     q.done = true; q.ok = hit; q.res = hit ? 1 : 0; q.dev = Math.round(r.d); q.oct = r.oct; const before = G.total; if(hit || q.retried) recount(G); q.verify = G.total > before; head('sing');
     ear('sing', false); $('singArt').innerHTML = tunerSvg(L.frames, r.d); $('singMic').hidden = true; $('singListen').hidden = true;
     // what was heard, as a musician says it: the nearest note, in the middle of the circle, and how many cents away (in the target's octave)
-    const hm = q.m + r.d / 100, hn = Math.round(hm), name = STR.sing.names[((hn % 12) + 12) % 12], heard = STR.sing.heard(name, Math.round((hm - hn) * 100), STR.sing.names[q.m % 12]) + (DEBUG ? ` [corecție ${cal}]` : '');
-    $('singHeard').innerHTML = name.replace('♯', '<i>♯</i>'); $('singHeard').hidden = false;
+    const hm = q.m + r.d / 100, hn = Math.round(hm), name = STR.sing.names[((hn % 12) + 12) % 12], ct = Math.round((hm - hn) * 100), tg = STR.sing.names[q.m % 12], heard = STR.sing.heard(name, ct, tg);
+    const dbg = DEBUG ? ` [${Math.round(freq(q.m) * Math.pow(2, (r.d + 1200 * r.oct) / 1200))} Hz · octava ${r.oct} · ${Math.round(r.d)} c · corecție ${cal} din ${calN} · ${ctx.sampleRate}]` : '';
+    $('singHeard').innerHTML = name.replace('♯', '<i>♯</i>'); $('singHeard').hidden = false; $('singWas').textContent = STR.sing.was(tg); $('singWas').hidden = false;
     let t;
-    if(hit){ t = STR.sing.ok + '. ' + heard; fb('sing', STR.sing.ok, heard, 'ok'); FX.from($('singHeard'), 14, 80); }
+    if(hit){ t = STR.sing.ok + '. ' + heard; fb('sing', STR.sing.ok, STR.sing.heardShort(name, ct) + dbg, 'ok'); FX.from($('singHeard'), 14, 80); }
     else { const far = Math.abs(r.d) < 150 ? 1 : Math.abs(r.d) >= 300 ? 3 : 2, why = r.steady < .25 ? STR.sing.wobble : r.d < 0 ? STR.sing.low(far) : STR.sing.high(far);
-      t = STR.sing.no + '. ' + why + ' ' + heard; fb('sing', STR.sing.no, (q.retried ? why.split('. ')[0].replace(/\.?$/, '.') : why) + (q.verify ? ' ' + STR.verify : '')); }
+      t = STR.sing.no + '. ' + why + ' ' + heard; fb('sing', STR.sing.no, (q.retried ? why.split('. ')[0].replace(/\.?$/, '.') : why) + (q.verify ? ' ' + STR.verify : '') + dbg); }
     FX.play($('singVd'), 'fx-pop');
     $('singNext').textContent = q.practice ? STR.go.after : STR.next; if(hit) later(nextSing, 1800);
     say(STR.doneSay + ' ' + t); $('singNext').hidden = false; $('singRetry').hidden = hit || q.retried; guard(); (hit || q.retried ? $('singNext') : $('singRetry')).focus({preventScroll: true}); }
