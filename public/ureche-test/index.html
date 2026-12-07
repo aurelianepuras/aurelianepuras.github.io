@@ -236,6 +236,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 @keyframes fxPop{from{opacity:0}to{opacity:1}}
 .fx-pop{animation:fxPop .3s ease both}
 @media (prefers-reduced-motion:reduce){.sheet,.scrim,.bar i,.ring path,.ballc{transition:none}.screen.on,.livel{animation:none}}
+/* the welcome: the five games go round the circle, slowly */
+.lbm{font:600 17px var(--body);fill:var(--ink)}
+.lbr{font:600 13px var(--body);letter-spacing:.14em;text-transform:uppercase;fill:var(--muted)}
+.spin{transform-origin:171px 148px;animation:spin 48s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+/* game 1: what is said under the circle sits in the middle of its place, so no hole is left under the circle */
+#scEx .exp,#scUd .exp{justify-content:center}
 </style>
 </head>
 <body>
@@ -428,14 +436,14 @@ const STR = {
   verify: 'Mai primești două întrebări.',
   next: 'Mai departe', listen: 'Ascultă', listenAgain: 'Ascultă din nou',
   learn: { tag: 'Jocul 1 · Sus sau jos', h: 'Unele sunete sunt jos,<br>altele sus', touch: 'Atinge treptele și ascultă.', lo: 'jos', hi: 'sus', loAria: 'Jos, un sunet mai gros', hiAria: 'Sus, un sunet mai subțire',
-    sub: 'Atinge cercul sus și jos și ascultă.<br><b>La fel</b> înseamnă același sunet.<br>Urmează câteva exemple, apoi încerci și tu.', go: 'Mai departe' },
+    sub: 'Atinge <b>Sus</b>, <b>Jos</b> și <b>La fel</b> și ascultă.<br>Urmează exemple, apoi încerci și tu.', go: 'Mai departe' },
   ex: { vd: ['Sunetul urcă', 'Sunetul coboară', 'Sunetul stă pe loc'], tx: ['Al doilea e mai sus.', 'Al doilea e mai jos.', 'Al doilea e la fel.'], yes: ['Da, a urcat', 'Da, a coborât', 'Da, au fost la fel'], no: ['De fapt a urcat', 'De fapt a coborât', 'De fapt au fost la fel'], more: 'Mai ascultă o dată.', tagTry: g => `Jocul ${g} · Încearcă tu`,
     tagUd: 'Jocul 1 · Exersare', tagCnt: 'Jocul 2 · Exersare', demo: (i, n) => `Ascultă exemplul ${i} din ${n}.`, tryQ: 'Încearcă tu. Al doilea sunet e mai sus, mai jos sau la fel?', again: 'Ascultă din nou',
     up: 'Al doilea e mai sus, sunetul urcă.', down: 'Al doilea e mai jos, sunetul coboară.', same: 'Al doilea e la fel, sunetul stă pe loc.', yesSame: 'Da, au fost la fel.', noSame: 'De fapt au fost la fel. Mai ascultă.', yesUp: 'Da, a urcat.', yesDown: 'Da, a coborât.', noUp: 'De fapt a urcat. Mai ascultă.', noDown: 'De fapt a coborât. Mai ascultă.',
     loud: 'Nu contează tare sau încet, ci subțire sau gros.', noScore: '', nextEx: 'Mai departe', tryIt: 'Mai departe', ready: 'Acum începe testul.', readyGo: 'Începem testul',
     cntDemo: 'Ascultă o notă, apoi două, apoi trei deodată.', cntDemo2: 'Ascultă o notă, apoi două deodată.', cntGroups: ['o notă', 'două', 'trei'], cntTry: 'Încearcă tu. Câte note auzi deodată?',
     cntYes: n => `Da, ${n === 1 ? 'o singură notă' : n === 2 ? 'două note' : 'trei note'}`, cntNo: n => `De fapt au fost ${n === 2 ? 'două' : 'trei'} note` },
-  ud: { q: 'Al doilea sunet e mai sus,<br>mai jos sau la fel?', up: 'Mai sus', down: 'Mai jos', same: 'La fel', upS: 'mai subțire', downS: 'mai gros', sameS: 'același sunet', sameC: 'același',
+  ud: { bravo: 'Felicitări ✅', right: 'Ai răspuns corect.', hint: 'Ascultă, apoi atinge răspunsul pe cerc.', q: 'Al doilea sunet e mai sus,<br>mai jos sau la fel?', up: 'Mai sus', down: 'Mai jos', same: 'La fel', upS: 'mai subțire', downS: 'mai gros', sameS: 'același sunet', sameC: 'același',
     was: ['Era mai sus.', 'Era mai jos.', 'Au fost la fel.'],
     bonusTag: 'Jocul 1 · Bonus', bonusNo: '', bonus: 'Încă una, foarte grea, ca să aflăm cât de fin auzi. Nu se punctează.',
     fine: (d, kid) => `${kid ? 'A' : 'Ai'} auzit diferența de ${d <= .5 ? 'un sfert de ton' : d <= 1 ? 'un semiton' : 'un ton'}`, fineMark: d => d <= .5 ? '¼' : d <= 1 ? '½' : '1' },
@@ -560,8 +568,9 @@ const STR = {
   $('startTag').textContent = STR.start.tag; $('startH').innerHTML = STR.start.h; $('begin').textContent = STR.start.go; $('beginKidT').textContent = STR.start.kid; $('learnKid').textContent = STR.start.kidNote;
   $('startCir').innerHTML = fiveSvg(null, null, 'startBall'); $('startCir').setAttribute('aria-label', STR.start.stairsAria); $('soundHelp').innerHTML = STR.start.checkHelp;
   $('learnTag').textContent = STR.learn.tag; $('learnH').innerHTML = STR.learn.h; $('learnSub').innerHTML = STR.learn.sub; $('learnGo').textContent = STR.learn.go;
-  $('learnCir').innerHTML = `<g class="sec" id="stHi" role="button" tabindex="0" data-m="71" aria-label="${STR.learn.hiAria}"><path class="sh" d="${sectorD(-90, 90, 24, 132)}"/>${txt(CX, 84, STR.learn.hi, 'lbd')}${txt(CX, 106, STR.ud.upS, 'lb')}</g>`
-    + `<g class="sec" id="stLo" role="button" tabindex="0" data-m="60" aria-label="${STR.learn.loAria}"><path class="sh" d="${sectorD(90, 270, 24, 132)}"/>${txt(CX, 228, STR.learn.lo, 'lbd')}${txt(CX, 250, STR.ud.downS, 'lb')}</g>`;
+  $('learnCir').innerHTML = `<g class="sec" id="stHi" role="button" tabindex="0" data-m="71" aria-label="${STR.learn.hiAria}"><path class="sh" d="${sectorD(-90, 90, 56, 132)}"/>${txt(CX, 60, STR.learn.hi, 'lbd')}${txt(CX, 82, STR.ud.upS, 'lb')}</g>`
+    + `<g class="sec" id="stSame" role="button" tabindex="0" aria-label="${STR.ud.same}, ${STR.ud.sameS}">${dot(CX, CY, 48, 'sh')}${txt(CX, 150, STR.ud.same, 'lbd')}${txt(CX, 172, STR.ud.sameC, 'lb')}</g>`
+    + `<g class="sec" id="stLo" role="button" tabindex="0" data-m="60" aria-label="${STR.learn.loAria}"><path class="sh" d="${sectorD(90, 270, 56, 132)}"/>${txt(CX, 236, STR.learn.lo, 'lbd')}${txt(CX, 258, STR.ud.downS, 'lb')}</g>`;
   const goRing = n => ringSvg(n, 0, -1).replace(/<path /g, '<path fill="none" stroke-width="3" stroke-linecap="round" style="stroke:var(--line)" '); const goCirHtml = () => ringSvg(3, 0, -1).replace(/<path /g, '<path fill="none" stroke-width="3" stroke-linecap="round" style="stroke:var(--line)" ') + txt(CX, CY + 32, '3', 'lbx') + txt(CX, CY + 64, STR.go.n);
   $('udQ').innerHTML = STR.ud.q; $('udNext').textContent = STR.next; $('udKeys').innerHTML = udAns();
   const udB = [...$('udKeys').querySelectorAll('.sec')];
@@ -881,7 +890,7 @@ const STR = {
     $('goSub').textContent = 'Aici se oprește bucata asta. Spune ce a mers și ce nu.'; $('goBtn').textContent = 'Încă o dată'; $('goBtn').onclick = () => location.reload(); return true; }
   // the welcome, a screen of its own, once, before the first game: why we are here and why every game starts with a try
   function welcome(){ show('scGo'); $('goTag').textContent = 'Înainte să începem'; $('goH').textContent = 'Bine ai venit';
-    $('goCir').innerHTML = goRing(5) + txt(CX, CY + 32, '5', 'lbx') + txt(CX, CY + 64, 'jocuri scurte');
+    $('goCir').innerHTML = `<path id="hiPath" fill="none" d="M171 16a132 132 0 1 1-.01 0"/><g class="spin"><text class="lbr">${STR.start.probes.map((g, i) => `<textPath href="#hiPath" startOffset="${i * 20 + 1}%">${g}  ·</textPath>`).join('')}</text></g>` + txt(CX, CY + 28, '5', 'lbx') + txt(CX, CY + 62, 'jocuri scurte', 'lbm');
     $('goSub').innerHTML = 'Aflăm împreună cum aude urechea ta muzica. Nu trebuie să știi note.<br>La fiecare joc, întâi încercăm o dată, ca să vezi cum merge. Nu se punctează.';
     $('goBtn').textContent = 'Începem'; $('goBtn').onclick = () => { if(!guarded()) show('scLearn'); }; say('Bine ai venit. ' + $('goSub').textContent); guard(); $('goBtn').focus({preventScroll: true}); }
   async function begin(kid){ const b = kid ? $('beginKidT') : $('begin'); audio(); b.textContent = STR.loading; $('begin').disabled = $('beginKid').disabled = true; await loadPiano();
@@ -901,6 +910,7 @@ const STR = {
   $('startCir').addEventListener('click', hop); onKey($('startCir'), hop);
   $('seeLast').onclick = async () => { openSheet(false); abortListen(); stopMic(); if(st.mic === 'on') st.mic = 'off'; audio(); loadPiano(); st.viewingLast = true; show('scRes'); renderResult(st.last); };
   ['stLo', 'stHi'].forEach(id => { const b = $(id), go = () => { audio(); piano(+b.dataset.m, ctx.currentTime + .02, 1.1, .9); b.classList.add('play'); setTimeout(() => b.classList.remove('play'), 600); }; b.addEventListener('click', go); onKey(b, go); });
+  { const b = $('stSame'), go = () => { const t = audio() + .02; piano(65, t, .85, .9); piano(65, t + UD_B / 1000, .95, .9); b.classList.add('play'); setTimeout(() => b.classList.remove('play'), UD_B + 600); }; b.addEventListener('click', go); onKey(b, go); }
   $('learnGo').onclick = () => startEx('ud');
 
   // ---------- examples before games 1 and 2: listened first, then tried; nothing is scored ----------
@@ -917,12 +927,12 @@ const STR = {
     const demos = E.steps.filter(x => x.t === 'demo').length;
     [...$('exKeys').querySelectorAll('.sec')].forEach(b => secState(b));
     $('exKeys').style.display = tr ? '' : 'none'; $('exArt').style.display = tr ? 'none' : ''; $('exKeys').classList.remove('wait');
-    fb('ex', '', !ud && !tr ? STR.cnt.note : '');
+    fb('ex', '', ud ? (tr ? STR.ud.hint : '') : !tr ? STR.cnt.note : '');
     $('exTag').textContent = tr ? STR.ex.tagTry(ud ? 1 : 2) : STR.prac(ud ? 1 : 2);
     $('exQ').innerHTML = ud ? (tr ? STR.ud.q : STR.ex.demo(E.i + 1, demos)) : tr ? STR.cnt.q : st.run.kid ? STR.ex.cntDemo2 : STR.ex.cntDemo;
     $('exListen').hidden = false; $('exNext').hidden = tr;
     if(!tr) exDraw(s, -1);
-    say($('exQ').textContent); guard(); later(exPlay, afterSpeech(ud ? 200 : 500), 'play'); }
+    say($('exQ').textContent); guard(); later(exPlay, ud ? 200 : afterSpeech(500), 'play'); }
   // what the example shows in the circle. Up/down: the first sound, then the second, higher, lower or level with it.
   // How many: one, two, three dots in the three parts, the part that sounds in ink
   function exDraw(s, stage){
@@ -947,9 +957,9 @@ const STR = {
   keys($('exKeys'), b => { const E = st.ex, s = E.steps[E.i]; if(!s || s.t !== 'try' || E.ans !== null) return; const ud = E.kind === 'ud', val = ud ? b.dataset.a : +b.dataset.a, right = ud ? s.dir : s.n;
     E.ans = val; const ok = val === right, btns = [...$('exKeys').querySelectorAll('.sec')], good = btns.find(x => x.dataset.a === String(right));
     btns.forEach(x => secState(x, x === good ? 'ok off' : x === b ? 'no off' : 'dim off'));
-    const k = right === 'up' ? 0 : right === 'down' ? 1 : 2, vd = ud ? (ok ? STR.ex.yes[k] : STR.ex.no[k]) : ok ? STR.ex.cntYes(right) : STR.ex.cntNo(right), tx = ok ? '' : ud ? STR.ex.more : STR.cnt.breakdown(right);
+    const k = right === 'up' ? 0 : right === 'down' ? 1 : 2, vd = ud ? (ok ? STR.ud.bravo : STR.ex.no[k]) : ok ? STR.ex.cntYes(right) : STR.ex.cntNo(right), tx = ok ? (ud ? STR.ud.right + ' ' + STR.ex.tx[k] : '') : ud ? STR.ex.more : STR.cnt.breakdown(right);
     fb('ex', vd, tx); say(vd + '. ' + tx); FX.play($('exVd'), 'fx-pop');
-    $('exNext').hidden = false; guard(); later(exPlay, afterSpeech(ok ? 300 : 700), 'play'); });
+    $('exNext').hidden = false; guard(); later(exPlay, ud ? (ok ? 600 : 900) : afterSpeech(ok ? 300 : 700), 'play'); });
   $('exListen').onclick = () => exPlay();
   $('exNext').onclick = () => { if(guarded()) return; guard(400); const E = st.ex; E.i++;
     if(E.i >= E.steps.length){ if(E.kind === 'ud') showGo('ud', nextUd); else showGo('cnt', () => nextCnt(true)); return; } exStep(); };
@@ -964,9 +974,9 @@ const STR = {
     if(n >= G.total){ if(G.bonusDone || st.run.kid || G.total > 3 || gameErr(G) > 0){ if(endStage(2)) return; startEx('cnt'); return; } G.bonusDone = true; q = genUdBonus(); }
     else q = genUd(n, real(G).map(x => x.dir));
     q.ans = null; G.qs.push(q);
-    show('scUd'); head('ud'); listenText('udListen', STR.listen); $('udKeys').classList.remove('wait'); udB.forEach(b => secState(b)); fb('ud', '', q.bonus ? STR.ud.bonus : '');
+    show('scUd'); head('ud'); listenText('udListen', STR.listen); $('udKeys').classList.remove('wait'); udB.forEach(b => secState(b)); fb('ud', '', q.bonus ? STR.ud.bonus : STR.ud.hint);
     $('udNext').hidden = true; $('udListen').hidden = false; guard();
-    later(() => cue(st.run.ud, 'udListen', playUd, UD_B), 150, 'play'); udB[0].focus({preventScroll: true}); }
+    later(() => cue(st.run.ud, 'udListen', playUd, UD_B), 200, 'play'); udB[0].focus({preventScroll: true}); }
   // one sign for right and one for wrong: the right part fills with the app's colour, a wrong choice is struck through in red
   function answer(g, val, right, vdOk, txOk, vdNo, txNo, go){ const G = st.run[g], q = cur(G), btns = g === 'ud' ? udB : cntB;
     if(q.ans !== null) return; q.ans = val; q.ok = val === right; q.res = q.ok ? 1 : 0;
@@ -977,7 +987,7 @@ const STR = {
     fb(g, vd, tx); say(vd + '. ' + tx); FX.play($(g + 'Vd'), 'fx-pop');
     $(g + 'Next').hidden = false; guard();
     if(q.ok){ $(g + 'Listen').hidden = true; FX.from(good, 14, 80); later(go, 1500); } else $(g + 'Next').focus({preventScroll: true}); }
-  keys($('udKeys'), b => { const q = cur(st.run.ud), k = q.dir === 'up' ? 0 : q.dir === 'down' ? 1 : 2; answer('ud', b.dataset.a, q.dir, STR.ok, STR.ud.was[k], STR.no, STR.ud.was[k], nextUd); });
+  keys($('udKeys'), b => { const q = cur(st.run.ud), k = q.dir === 'up' ? 0 : q.dir === 'down' ? 1 : 2; answer('ud', b.dataset.a, q.dir, STR.ud.bravo, STR.ud.right + ' ' + STR.ud.was[k], STR.no, STR.ud.was[k], nextUd); });
   $('udNext').onclick = () => { if(!guarded()) nextUd(); };
   $('udListen').onclick = () => playUd();
 
