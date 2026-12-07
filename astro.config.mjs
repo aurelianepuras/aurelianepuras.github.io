@@ -10,8 +10,10 @@ import { join } from 'path';
 
 
 // Data fiecărui articol (din câmpul „date”), ca harta site-ului să-i spună lui Google ce e nou
+/** @returns {Record<string, Date>} */
 function blogDates() {
   const dir = join(process.cwd(), 'src', 'content', 'blog');
+  /** @type {Record<string, Date>} */
   const dates = {};
   if (!existsSync(dir)) return dates;
   for (const slug of readdirSync(dir)) {
@@ -24,7 +26,7 @@ function blogDates() {
   return dates;
 }
 const BLOG_DATES = blogDates();
-const NEWEST_POST = Object.values(BLOG_DATES).sort((a, b) => b - a)[0];
+const NEWEST_POST = Object.values(BLOG_DATES).sort((a, b) => b.getTime() - a.getTime())[0];
 
 // Detectăm mediul pentru a NU încărca Keystatic în producție
 const isProduction = process.env.NODE_ENV === 'production';
