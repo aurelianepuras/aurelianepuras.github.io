@@ -466,6 +466,77 @@ body:not(.win) #scSing:has(#singMic[hidden]) #singNext,body:not(.win) #scMel:has
 /* Relu: scrisul mic de la pornire mai mare si asezat optic pe linia butonului rotunjit */
 .low .lnk{font-size:19px;line-height:26px;margin-left:8px;margin-top:10px}
 .low .help{font-size:17px;margin-left:8px;margin-right:8px}
+/* ================= Șlefuiri după macheta din 8 dec 2026 (review/design-serie/imbunatatiri), cerute de Relu, punctele 14–21 și 25 ================= */
+
+/* 14. pornirea: pe placa de sunet titlul stă pe un rând, cu treptele alături, iar propoziția ține toată lățimea */
+.probe{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;row-gap:8px;min-height:0;padding:18px 22px}
+.probe > span:first-child{display:contents}
+.probe .w{grid-column:1;grid-row:1;font-size:27px;white-space:nowrap}
+.probe .stairs{grid-column:2;grid-row:1;height:34px;gap:3px}
+.probe .stairs i{width:7px}
+.probe .s{grid-column:1 / -1;grid-row:2;margin-top:0;font-size:16px}
+/* pe telefoanele scunde titlul scade, spațiile se strâng, iar butonul rămâne lipit jos, la vedere */
+@media (max-height:700px){
+  #scStart .q.t{font-size:64px}
+  #scStart .exp{margin-top:10px}
+  #scStart .low{margin-top:10px}
+  #scStart .probe{padding:14px 18px;row-gap:6px}
+  #scStart .probe .w{font-size:24px}
+  #scStart .low .help{margin-top:8px;font-size:16px;line-height:1.3}
+  #scStart .low .lnk{margin-top:4px;height:40px}
+  #scStart .foot{position:sticky;bottom:0;margin-top:8px}
+}
+
+/* 15. un singur fel de „Ascultă”, cercul cu difuzor de sub explicație; jos rămâne un singur buton plin */
+.exp > .listen{margin-top:18px}
+#scRh .listen{order:2}
+#scRh .foot:not(:has(> :not([hidden]))){display:none}
+/* după răspuns: ce ai ales se vede apăsat, placa neatinsă trece în spate */
+.plates .sec.no .lbd{color:var(--ink)}
+.plates .sec.no .lb,.plates .sec.ok .lb{font-weight:700;color:var(--ink)}
+.plates .sec.ok .lb{color:var(--on-accent);opacity:1}
+.plates .sec.dim{opacity:.45}
+
+/* 16. scrisul mic, mare peste tot: nimic sub 14, iar rândurile mici de lângă plăci pornesc de pe linia de la pornire */
+.tag{font-size:14px}
+.plates .lb{font-size:17px}
+.cap{font-size:17px;margin-left:8px;margin-right:8px}
+.key{font-size:16px;margin-left:8px}
+.why{font:700 16px var(--body)}
+.lab{font-size:13px}
+.dbg{margin-left:8px}
+.tx .sm{font-size:17px}
+.pad .s{font-size:17px}
+.calm p span{font-size:17px}
+.rr span{font-size:17px}
+.rr em{font-size:16px}
+
+/* 17. ecranul de „Felicitări” se citește: ziua același verde, mai adânc; noaptea un verde închis și curat */
+body.win,html:has(body.win){background:var(--accent-ink)}
+body.win .tag,body.win .tag.prac{opacity:1}
+body.win .cap,body.win .key,body.win .dbg{opacity:1}
+:root[data-theme="night"] body.win,html[data-theme="night"]:has(body.win){background:#0D3B3B}
+
+/* 18. microfonul: propoziția care liniștește e cea mare */
+.calm p{font-weight:700;text-wrap:balance}
+.calm p span{font-weight:400;text-wrap:balance}
+
+/* 19. îndrumarea stă sub titlu, mare, și la cântat, la melodie și la ritm */
+#scSing .vd:empty + .tx,#scMel .vd:empty + .tx,#scRh .vd:empty + .tx,#scSing.hear .tx,#scMel.hear .tx{order:2;margin-top:14px;font-size:20px;color:var(--ink)}
+#scMel .vd:empty + .tx{margin-top:14px}
+#melNote{color:var(--ink);font-size:20px}
+
+/* 20. numărătoarea: cifrele care urmează se văd de la început */
+.nums span{color:color-mix(in srgb,var(--muted) 42%,var(--tone))}
+.nums span.past{color:var(--muted)}
+.nums span.now{color:var(--ink)}
+
+/* 21. scorul: pasul următor e butonul plin, „Încă o dată” trece dedesubt, ca legătură */
+#scRes .lnk.go{align-self:stretch;height:58px;margin-top:16px;border-radius:14px;background:var(--accent);color:var(--on-accent);justify-content:center;gap:10px;text-decoration:none;font:700 21px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+#scRes .lnk.go::after{content:"→";font:500 22px/1 var(--body)}
+#scRes:has(.lnk.go) .foot{height:auto;margin-top:6px}
+#scRes:has(.lnk.go) #again,#scRes:has(.lnk.go) #home{height:40px;background:none;color:var(--ink);font:500 17px/24px var(--body);letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#scRes .lnk.plain{font-size:17px;margin-left:8px}
 </style>
 </head>
 <body>
@@ -512,8 +583,8 @@ body:not(.win) #scSing:has(#singMic[hidden]) #singNext,body:not(.win) #scMel:has
     <p class="tag prac" id="exTag"></p>
     <p class="q" id="exQ"></p>
     <div class="plates demo" id="exZone" aria-hidden="true"><div id="exArt"></div></div><div class="plates ans" id="exKeys"></div>
-    <div class="exp"><p class="vd" id="exVd" aria-hidden="true"></p><p class="tx" id="exTx" aria-hidden="true"></p></div>
-    <div class="foot"><button class="btn g" id="exListen"></button><button class="btn g" id="exNext"></button></div>
+    <div class="exp"><p class="vd" id="exVd" aria-hidden="true"></p><p class="tx" id="exTx" aria-hidden="true"></p><button class="listen" id="exListen"></button></div>
+    <div class="foot"><button class="btn" id="exNext"></button></div>
   </section>
 
   <!-- 1b up/down: question -->
@@ -521,8 +592,8 @@ body:not(.win) #scSing:has(#singMic[hidden]) #singNext,body:not(.win) #scMel:has
     <p class="tag" id="udTag"></p>
     <p class="q" id="udQ"></p>
     <svg hidden><g id="udDots"></g></svg><div class="plates ans" id="udKeys"></div>
-    <div class="exp"><p class="vd" id="udVd" aria-hidden="true"></p><p class="tx" id="udTx" aria-hidden="true"></p></div>
-    <div class="foot"><button class="btn g" id="udListen"></button><button class="btn g" id="udNext" hidden></button></div>
+    <div class="exp"><p class="vd" id="udVd" aria-hidden="true"></p><p class="tx" id="udTx" aria-hidden="true"></p><button class="listen" id="udListen"></button></div>
+    <div class="foot"><button class="btn" id="udNext" hidden></button></div>
   </section>
 
   <!-- 2 how many notes -->
@@ -530,8 +601,8 @@ body:not(.win) #scSing:has(#singMic[hidden]) #singNext,body:not(.win) #scMel:has
     <p class="tag" id="cntTag"></p>
     <p class="q" id="cntQ"></p>
     <svg hidden><g id="cntDots"></g></svg><div class="plates ans" id="cntKeys"></div>
-    <div class="exp"><p class="vd" id="cntVd" aria-hidden="true"></p><p class="tx" id="cntTx" aria-hidden="true"></p></div>
-    <div class="foot"><button class="btn g" id="cntListen"></button><button class="btn g" id="cntNext" hidden></button></div>
+    <div class="exp"><p class="vd" id="cntVd" aria-hidden="true"></p><p class="tx" id="cntTx" aria-hidden="true"></p><button class="listen" id="cntListen"></button></div>
+    <div class="foot"><button class="btn" id="cntNext" hidden></button></div>
   </section>
 
   <!-- 3a microphone -->
@@ -571,8 +642,8 @@ body:not(.win) #scSing:has(#singMic[hidden]) #singNext,body:not(.win) #scMel:has
     <svg hidden><g id="rhDots"></g></svg>
     <div class="stage"><div class="shown" id="rhArt" role="img"></div><p class="cap" id="rhLbl"></p>
       <div class="pad off" id="pad" role="button" tabindex="0"><b class="w" id="padBig"></b><span class="s" id="padSmall"></span><canvas class="val" id="rhWave" aria-hidden="true"></canvas></div></div>
-    <div class="exp"><p class="vd" id="rhVd" aria-hidden="true"></p><p class="tx" id="rhTx" aria-hidden="true"></p></div>
-    <div class="foot"><button class="btn g" id="rhListen"></button><button class="btn g" id="rhNext" hidden></button></div>
+    <div class="exp"><p class="vd" id="rhVd" aria-hidden="true"></p><p class="tx" id="rhTx" aria-hidden="true"></p><button class="listen" id="rhListen"></button></div>
+    <div class="foot"><button class="btn" id="rhNext" hidden></button></div>
   </section>
 
   <!-- 6 result: the same circle as at the start, every part filled as far as its game went -->
@@ -581,7 +652,7 @@ body:not(.win) #scSing:has(#singMic[hidden]) #singNext,body:not(.win) #scMel:has
     <h2 class="q t" id="resH"></h2>
     <div class="zone" hidden><div class="cir"><svg viewBox="0 0 342 296" id="resCir"></svg></div></div><div class="res" id="resRows"></div>
     <div class="exp"><p class="tx" id="verdict"></p><a class="lnk" id="resLink"></a></div>
-    <div class="foot"><button class="btn g" id="again"></button></div>
+    <div class="foot"><button class="btn g" id="again"></button><button class="btn g" id="home"></button></div>
   </section>
   <p class="sr" aria-live="polite" id="live"></p>
 </main>
@@ -650,8 +721,8 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address is
 // every text of the app, in one place
 const STR = {
   brand: 'Ureche', loading: 'Se încarcă…',
-  start: { tag: 'Șapte jocuri, cinci minute', h: 'Ai ureche<br>muzicală?', sub: 'Șapte jocuri scurte, cam cinci minute.<br>Fără partitură, fără teorie.', go: 'Fac eu testul', lastL: 'Ultimul rezultat', lastKid: 'copilul', kid: 'Îl face copilul meu · 6–9 ani', kidNote: 'Stați lângă copil și citiți-i întrebările. Ascultă și răspunde el.', last: (v, d) => `Ultimul rezultat, ${v} (${d})`,
-    probes: ['Tare–încet', 'Lung–scurt', 'Sus–jos', 'Câte note', 'Cântă', 'Melodia', 'Ritmul'], stairsAria: 'Verificăm sunetul. Atinge aici. Dacă auzi pianul, telefonul are sunetul pornit.', probeW: 'Verificăm sunetul', probeS: 'Atinge aici. Dacă auzi pianul, telefonul are sunetul pornit.', say: 'Fără partitură, fără teorie.',
+  start: { tag: 'Șapte jocuri, zece minute', h: 'Ai ureche<br>muzicală?', sub: 'Șapte jocuri scurte, cam zece minute.<br>Fără partitură, fără teorie.', go: 'Fac eu testul', lastL: 'Ultimul rezultat', lastKid: 'copilul', kid: 'Îl face copilul meu · 6–9 ani', kidNote: 'Stai lângă copil și citește-i întrebările. Ascultă și răspunde copilul.', last: (v, d) => `Ultimul rezultat, ${v} (${d})`,
+    probes: ['Tare–încet', 'Lung–scurt', 'Sus–jos', 'Câte note', 'Cântă', 'Melodia', 'Ritmul'], stairsAria: 'Verificăm sunetul. Atinge aici. Dacă auzi pianul, sunetul e pornit.', probeW: 'Verificăm sunetul', probeS: 'Atinge aici. Dacă auzi pianul, sunetul e pornit.', say: 'Fără partitură, fără teorie.',
     check: 'Verifică sunetul, atinge treptele', checkHelp: 'Dacă nu se aude nimic, sunetul e oprit. Scoate telefonul din modul silențios.' },
   games: ['Sus sau jos', 'Câte note auzi', 'Cântă ce auzi', 'Ține minte melodia', 'Bate ritmul'],
   tag: (g, i, n) => `Jocul ${g} · Test · ${i} din ${n}`, prac: g => `Jocul ${g} · Exersare`, ok: 'Corect', no: 'De data asta nu',
@@ -673,28 +744,28 @@ const STR = {
     fine: (d, kid) => `${kid ? 'A' : 'Ai'} auzit diferența de ${d <= .5 ? 'un sfert de ton' : d <= 1 ? 'un semiton' : 'un ton'}`, fineMark: d => d <= .5 ? '¼' : d <= 1 ? '½' : '1' },
   cnt: { q: 'Câte note auzi deodată?', words: ['una', 'două', 'trei'], aria: ['O notă', 'Două note', 'Trei note'],
     note: 'Notele sună deodată. Uneori două note se topesc într-una, ascultă atent.',
-    desc: ['o singură notă', 'două note', 'trei note, un acord'], were: (n, d) => n === 1 ? 'A fost o singură notă.' : `Au fost ${d}.`,
+    desc: ['o singură notă', 'două note', 'trei note'], were: (n, d) => n === 1 ? 'A fost o singură notă.' : `Au fost ${d}.`,
     breakdown: n => n === 1 ? 'A fost o singură notă.' : 'Ascultă-le pe rând, apoi împreună.', again: 'Ascultă din nou' },
   mic: { tag: 'Jocul 5 · Cântă ce auzi', h: 'Acum cânți tu', sub: 'Asculți un sunet și îl cânți pe o silabă, de exemplu „na”.',
-    why: 'Microfonul pornește abia acum. Nu înregistrez și nu trimit nimic.', phones: 'Cu căști merge mai bine, microfonul nu mai aude pianul.', on: 'Pornește microfonul', skip: 'Nu pot cânta acum', cal: 'O clipă, ascult pianul ca să potrivesc microfonul.',
+    why: 'Nu înregistrez și nu trimit nimic. Microfonul pornește abia acum.', phones: 'Cu căști merge mai bine, microfonul nu mai aude pianul.', on: 'Pornește microfonul', skip: 'Nu pot cânta acum', cal: 'O clipă, ascult pianul ca să potrivesc microfonul.',
     deniedH: 'Mergem fără cântat și fără melodie', denied: 'Nicio problemă, rezultatul iese și fără ele. La ritm bați cu degetul pe ecran.',
     deniedHow: 'Ca să cânți, pornește microfonul din setările telefonului și reia testul.', skippedH: 'Sărim peste cântat și peste melodie', skipped: 'Nicio problemă, rezultatul iese și fără ele. La ritm bați cu degetul pe ecran.'},
   ci: {ready: 'Pregătește-te', say: 'Pregătește-te. Trei, doi, unu.'},
   listening: 'Te ascult…', listeningSay: 'Te ascult.', doneSay: 'Gata.', doneLbl: 'Gata',
   sing: { q: 'Ascultă, apoi cântă sunetul', listen: 'Ascultă sunetul', target: 'sunetul', lblUp: 'mai sus', lblDn: 'mai jos', micAria: 'Cântă acum', stopAria: 'Gata, am cântat',
-    note: 'Cântă pe vocea ta, mai gros sau mai subțire, cum îți vine.', ready: 'Atinge microfonul și cântă.', now: 'Ține sunetul cam o secundă.', names: ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'],
+    note: 'Cântă același sunet, pe vocea ta, mai gros sau mai subțire.', ready: 'Atinge microfonul și cântă.', now: 'Ține sunetul cam o secundă.', names: ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'],
     heard: (h, c, tg) => `Am auzit ${h}${Math.abs(c) >= 5 ? `, cu ${Math.abs(c)}${Math.abs(c) >= 20 ? ' de' : ''} cenți mai ${c > 0 ? 'sus' : 'jos'}` : ''}. Sunetul era ${tg}.`,
     heardShort: (h, c) => `Am auzit ${h}${Math.abs(c) >= 5 ? `, cu ${Math.abs(c)}${Math.abs(c) >= 20 ? ' de' : ''} cenți mai ${c > 0 ? 'sus' : 'jos'}` : ', chiar pe sunet'}.`, was: tg => `Sunetul era ${tg}`,
     ok: 'Ai nimerit sunetul', no: 'De data asta n-a ieșit',
     high: h => `Vocea a fost ${h === 1 ? 'puțin ' : h === 3 ? 'mult ' : ''}mai sus. Coboară ${h === 1 ? 'puțin ' : ''}și mai încearcă.`, low: h => `Vocea a fost ${h === 1 ? 'puțin ' : h === 3 ? 'mult ' : ''}mai jos. Urcă ${h === 1 ? 'puțin ' : ''}și mai încearcă.`,
     wobble: 'Vocea n-a stat pe un sunet. Ține-l drept, fără grabă.', retry: 'Mai încearcă',
     silent: 'N-am auzit nimic. Cântă puțin mai tare și încearcă iar.', aria: 'Linia vocii tale față de sunetul de cântat' },
-  mel: { q: 'Ascultă începutul cântecului și cântă-l și tu', listen: 'Ascultă melodia', before: 'Poți începe mai sus sau mai jos. Contează pașii, să urci și să cobori la fel.',
+  mel: { q: 'Ascultă începutul cântecului și cântă-l și tu', listen: 'Ascultă melodia', before: 'Poți începe mai sus sau mai jos. Contează pașii, să urci și să cobori la fel.', first: n => `Cântă doar începutul, primele ${n} sunete. Poți începe mai sus sau mai jos.`,
     note: 'Câte un „na” pe fiecare sunet.', now: 'Când ai terminat, apasă „Gata, am cântat”.',
     got: (x, y) => x === 0 ? `N-ai nimerit niciun pas din ${y}.` : `Ai nimerit ${x === 1 ? 'un pas' : x + ' pași'} din ${y}.`, gotSay: (x, y) => `${x === 0 ? 'Niciun pas' : x === 1 ? 'Un pas' : x + ' pași'} din ${y}.`,
     ord: ['Primul', 'Al doilea', 'Al treilea', 'Al patrulea', 'Al cincilea', 'Al șaselea', 'Al șaptelea', 'Al optulea'],
     high: o => `${o} sunet a fost prea sus.`, low: o => `${o} sunet a fost prea jos.`, miss: o => `${o} sunet lipsește.`,
-    was: s => `Era „${s}”.`, micAria: 'Cântă acum', stopAria: 'Gata, am cântat', aria: (n, k) => `Melodia, ${n} pași, ${k} nimeriți`,
+    was: s => `Era „${s}”.`, micAria: 'Cântă acum', stopAria: 'Gata, am cântat', aria: (n, k) => `Melodia, ${n} pași, ${k === 1 ? 'unul nimerit' : k + ' nimeriți'}`,
     silent: 'N-am auzit nimic. Cântă puțin mai tare și încearcă iar.' },
   rh: { q: 'Ascultă, apoi bate ritmul la fel', listen: 'Ascultă ritmul', big: 'Bate din palme', bigTap: 'Bate aici', wait: 'Întâi ascultă', waitTap: 'Apoi bați aici, cu degetul.', waitMic: 'Apoi bați din palme, lângă telefon.', small: 'Lângă telefon, în ritm.', smallTap: 'Cu degetul, oriunde pe placă.', tapHelp: '', micHelp: 'Merge și cu degetul, pe placă.',
     ariaMic: 'Zona de ritm. Bate din palme lângă telefon. Merge și cu orice tastă.', ariaTap: 'Zona de ritm. Atinge în ritm. Cu VoiceOver atinge de două ori pentru fiecare bătaie, sau apasă orice tastă.',
@@ -705,10 +776,10 @@ const STR = {
     none: 'N-am auzit nicio bătaie. Bate mai tare sau atinge placa.', pattern: l => `Ritmul a fost ${l}.` },
   words: { 2: 'Foarte bine', 1: 'Bine', 0: 'De exersat', skip: 'Sărit' },
   res: { tag: 'La testul de azi', levels: ['Urechea ta are nevoie de antrenament.', 'Ai ureche muzicală.', 'Ai ureche muzicală foarte bună.'], steps: ['De antrenat', 'Ai ureche', 'Foarte bună'],
-    again: 'Încă o dată', recs: ['Intervale', 'Ritm', 'Note'], files: ['intervale.html', 'ritm.html', 'note.html'], practise: a => `Exersează cu aplicația ${a}`, nextApp: a => `Pasul următor, aplicația ${a}`, saved: 'Rezultatul de data trecută',
-    basis: list => `Au contat ${list}. Vocea poate doar să ajute.`, short: ['Sus–jos', 'Câte note', 'Cântă', 'Melodia', 'Ritmul'], basisNames: ['sus-jos', 'câte note', null, 'melodia', 'ritmul'],
+    again: 'Încă o dată', home: 'Înapoi la început', recs: ['Intervale', 'Ritm', 'Note'], files: ['intervale.html', 'ritm.html', 'note.html'], practise: a => `Exersează cu aplicația ${a}`, nextApp: a => `Pasul următor, aplicația ${a}`, saved: 'Rezultatul de data trecută',
+    basis: list => `Au contat ${list}. Vocea poate doar să ajute.`, short: ['Sus–jos', 'Câte note', 'Cântă', 'Melodia', 'Ritmul'], basisNames: ['sus-jos', 'câte note', null, 'melodia', 'ritmul'], miniNames: ['tare-încet', 'lung-scurt'],
     kids: 'Pentru lecții de muzică, contează mai ales sus-jos și ritmul.',
-    kidLevels: ['La vârsta asta, urechea abia se formează.', 'Copilul are ureche muzicală.', 'Copilul are ureche muzicală foarte bună.'],
+    kidLevels: ['La vârsta asta urechea abia se formează.', 'Copilul are ureche muzicală.', 'Copilul are ureche muzicală foarte bună.'],
     counted: list => `Au contat ${list}.`, kidTag: 'Testul copilului, azi' },
   verdict: {
     top: ['Urechea ta e foarte bună.', 'Ai răspuns bine aproape la tot.', 'Ai răspuns bine aproape la tot, inclusiv la verificări.', 'Ai răspuns bine la tot.'],
@@ -734,10 +805,10 @@ const STR = {
     tipTop: 'Pasul următor, niște lecții de muzică i-ar prinde bine.'},
   set: { title: 'Setări', theme: 'Temă', auto: 'Auto', day: 'Zi', night: 'Noapte', a4: 'La de referință', minus: 'Mai jos', plus: 'Mai sus', hz: n => `${n} Hz`,
     a4Info: 'După acest La se acordă pianul din test și se judecă cântatul tău. De obicei, 440 Hz.',
-    about: 'Un test scurt de ureche muzicală, șapte jocuri, cam cinci minute. Microfonul ascultă doar când îl pornești tu și nu înregistrează, nu trimite nimic. Se păstrează doar ultimul rezultat, pe telefonul tău.',
-    lic: 'Licențe: pian Salamander Grand Piano V3, de Alexander Holm, licență CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); sunetele au fost tăiate, transpuse și egalizate. Pachetul @audio-samples/piano-mp3-velocity8, licență MIT. Fonturile Big Shoulders Display și Work Sans, SIL Open Font License 1.1.',
+    about: 'Un test scurt de ureche muzicală, șapte jocuri, cam zece minute. Microfonul ascultă doar când îl pornești tu și nu înregistrează, nu trimite nimic. Se păstrează doar ultimul rezultat, pe telefonul tău.',
+    lic: 'Licențe. Pianul este Salamander Grand Piano V3, de Alexander Holm, licență CC BY 3.0 (creativecommons.org/licenses/by/3.0). Sunetele au fost tăiate, transpuse și egalizate. Pachetul @audio-samples/piano-mp3-velocity8, licență MIT. Fonturile Big Shoulders Display și Work Sans, SIL Open Font License 1.1.',
     privacy: 'Confidențialitate', reset: 'Ia-o de la capăt și șterge ultimul rezultat', resetSure: 'Sigur? Apasă din nou', done: 'Gata' },
-  aria: { settings: 'Setări', bar: 'Cât din test ai făcut', dots: (i, n, marks) => `Întrebarea ${i} din ${n}.` + marks.map((m, k) => ` ${k + 1}: ${m === 'ok' ? 'corect' : m === 'al' ? 'aproape' : m === 'sk' ? 'sărit' : 'greșit'}.`).join(''),
+  aria: { settings: 'Setări', bar: 'Cât din test ai făcut', dots: (i, n, marks) => `Întrebarea ${i} din ${n}.` + marks.map((m, k) => ` ${k + 1}, ${m === 'ok' ? 'corect' : m === 'al' ? 'aproape' : m === 'sk' ? 'sărit' : 'greșit'}.`).join(''),
     result: (lvl, rows) => `${lvl} ${rows}` }
 };
 
@@ -788,7 +859,7 @@ const STR = {
   // ---------- texts into the page ----------
   $('brand').textContent = STR.brand; $('openSettings').setAttribute('aria-label', STR.aria.settings); $('bar').setAttribute('aria-label', STR.aria.bar);
   $('startTag').textContent = STR.start.tag; $('startH').innerHTML = STR.start.h; $('begin').textContent = STR.start.go; $('beginKidT').textContent = STR.start.kid; $('learnKid').textContent = STR.start.kidNote;
-  $('stairs').innerHTML = Array.from({length: 7}, (_, i) => `<i style="height:${20 + i * 6}px"></i>`).join(''); $('probeW').textContent = STR.start.probeW; $('probeS').textContent = STR.start.probeS; $('startSay').textContent = STR.start.say; $('startCir').setAttribute('aria-label', STR.start.stairsAria); $('soundHelp').innerHTML = STR.start.checkHelp;
+  $('stairs').innerHTML = Array.from({length: 7}, (_, i) => `<i style="height:${Math.round((20 + i * 6) / 56 * 100)}%"></i>`).join(''); $('probeW').textContent = STR.start.probeW; $('probeS').textContent = STR.start.probeS; $('startSay').textContent = STR.start.say; $('startCir').setAttribute('aria-label', STR.start.stairsAria); $('soundHelp').innerHTML = STR.start.checkHelp;
   $('learnTag').textContent = STR.learn.tag; $('learnH').innerHTML = STR.learn.h; $('learnSub').innerHTML = STR.learn.sub; $('learnGo').textContent = STR.learn.go;
   { const pl = (id, t, c, a) => `<button class="sec" id="${id}" aria-label="${a}"><span class="lt"><span class="spk">${ICON_SPK}</span><span class="lbd">${t}</span></span><span class="lb">${c}</span></button>`;
     $('learnCir').innerHTML = pl('stHi', STR.learn.hi, STR.ud.upS, STR.learn.hiAria) + pl('stSame', STR.ud.same, STR.ud.sameS, STR.ud.same + ', ' + STR.ud.sameS) + pl('stLo', STR.learn.lo, STR.ud.downS, STR.learn.loAria); }
@@ -1129,7 +1200,7 @@ const STR = {
     const up = () => { if(!dial.drag) return; const tap = dial.drag.moved < 6; dial.drag = null; if(!on()) return; dialTurn(tap ? (Math.round(dial.th / DA) - 1) * DA : Math.round(dial.th / DA) * DA, tap ? 750 : 400, true); dialAuto(6000); };
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); }
   function welcome(){ show('scGo'); $('goTag').textContent = 'Înainte să începem'; $('goH').textContent = 'Bine ai venit';
-    $('goSub').innerHTML = 'Aflăm împreună cum aude urechea ta muzica. <b>Nu trebuie să știi note.</b>' + `<ol class="games">${ETAPE.slice(1, 8).map(n => `<li>${n}</li>`).join('')}</ol>` + '<span class="sm">Șapte jocuri, cam cinci minute. La fiecare încerci întâi o dată, fără puncte.' + (st.kid ? ' ' + STR.start.kidNote : '') + '</span>';
+    $('goSub').innerHTML = 'Aflăm împreună cum aude urechea ta muzica. <b>Nu trebuie să știi note.</b>' + `<ol class="games">${ETAPE.slice(1, 8).map(n => `<li>${n}</li>`).join('')}</ol>` + '<span class="sm">Șapte jocuri, cam zece minute. La fiecare încerci întâi o dată, fără puncte.' + (st.kid ? ' ' + STR.start.kidNote : '') + '</span>';
     $('goBtn').textContent = 'Începem'; $('goBtn').onclick = () => { if(!guarded()) afterWelcome(); }; say('Bine ai venit. ' + $('goSub').textContent); guard(); $('goBtn').focus({preventScroll: true}); }
   function bravo(good, g){ document.body.classList.add('win'); const keys = $(g + 'Keys'); keys.classList.remove('go'); void keys.getBoundingClientRect(); keys.classList.add('go'); good.classList.add('pop'); $(g + 'Next').className = 'btn';
     const t = audio() + .03; piano(79, t, .25, .3); [72, 76, 79, 84].forEach(m => piano(m, t + .14, .9, .2)); later(confetti2, 140);
@@ -1180,7 +1251,7 @@ const STR = {
 
   // ---------- the two first games: loud or soft, long or short. Same circle and same three answers as up or down ----------
   const MINI = {
-    vol: {n: 1, name: 'Tare sau încet', h: 'Un sunet poate fi tare sau încet', intro: 'Auzi două sunete, unul după altul. Tu spui cum e <b>al doilea</b>, mai tare, mai încet sau la fel.<span class="sm">Muzicienii spun forte la tare și piano la încet. Prima dată doar încerci, fără puncte.</span>', wasH: ['Era mai tare', 'Era mai încet', 'Erau la fel'], pick: {up: 'mai tare', down: 'mai încet', same: 'la fel'}, q: 'Al doilea sunet e mai tare, mai încet sau la fel?',
+    vol: {n: 1, name: 'Tare sau încet', h: 'Un sunet poate fi tare sau încet', intro: 'Auzi două sunete, unul după altul. Tu spui cum e <b>al doilea</b>, mai tare, mai încet sau la fel.<span class="sm">Prima dată doar încerci, fără puncte.</span>', wasH: ['Era mai tare', 'Era mai încet', 'Erau la fel'], pick: {up: 'mai tare', down: 'mai încet', same: 'la fel'}, q: 'Al doilea sunet e mai tare, mai încet sau la fel?',
       up: 'Mai tare', upS: 'mai puternic', down: 'Mai încet', downS: 'mai slab', sameC: 'tot atât', was: ['Al doilea sunet a fost <b>mai tare</b>.', 'Al doilea sunet a fost <b>mai încet</b>.', 'Cele două au fost <b>la fel de tari</b>.']},
     dur: {n: 2, name: 'Lung sau scurt', h: 'Un sunet poate fi lung sau scurt', intro: 'Auzi două sunete, unul după altul. Tu spui cum e <b>al doilea</b>, mai lung, mai scurt sau la fel.<span class="sm">Unele sunete țin mult, altele puțin. Prima dată doar încerci, fără puncte.</span>', wasH: ['Era mai lung', 'Era mai scurt', 'Erau la fel'], pick: {up: 'mai lung', down: 'mai scurt', same: 'la fel'}, q: 'Al doilea sunet e mai lung, mai scurt sau la fel?',
       up: 'Mai lung', upS: 'ține mult', down: 'Mai scurt', downS: 'ține puțin', sameC: 'tot atât', was: ['Al doilea sunet a fost <b>mai lung</b>.', 'Al doilea sunet a fost <b>mai scurt</b>.', 'Cele două au fost <b>la fel de lungi</b>.']} };
@@ -1202,7 +1273,7 @@ const STR = {
     later(() => listenText('udListen', STR.listenAgain), (t - ctx.currentTime) * 1000, 'play'); }
   function miniQ(){ clearTimers('screen'); clearTimers('play'); fxOff(); const S = st.mini, M = MINI[S.kind], q = S.qs[S.i]; S.ans = null; unmark(udB); miniLabels(S.kind); show('scUd');
     $('udTag').textContent = q.practice ? `Jocul ${M.n} · Încearcă tu` : `Jocul ${M.n} · Test · ${S.i} din ${S.qs.length - 1}`; $('udTag').classList.toggle('prac', !!q.practice); $('udQ').innerHTML = M.q; $('udDots').innerHTML = '';
-    listenText('udListen', STR.listen); $('udKeys').classList.remove('wait', 'go'); $('udNext').className = 'btn g'; udB.forEach(b => secState(b)); fb('ud', '', q.practice ? 'O încercare, fără puncte. Ascultă, apoi atinge răspunsul.' : STR.ud.hint);
+    listenText('udListen', STR.listen); $('udKeys').classList.remove('wait', 'go'); $('udNext').className = 'btn'; udB.forEach(b => secState(b)); fb('ud', '', q.practice ? 'O încercare, fără puncte. Ascultă, apoi atinge răspunsul.' : STR.ud.hint);
     $('udNext').hidden = true; $('udListen').hidden = false; guard();
     if(S.i === 1 && !S.counted){ S.counted = true; later(() => countIn('udListen', miniPlay, UD_B), 200, 'play'); } else later(miniPlay, 200, 'play'); }
   function miniAnswer(val){ const S = st.mini, M = MINI[S.kind], q = S.qs[S.i]; if(S.ans !== null) return; S.ans = val; q.ok = val === q.dir;
@@ -1230,7 +1301,7 @@ const STR = {
   function startEx(kind){ st.ex = {kind, steps: exSteps(kind), i: 0, ans: null}; show('scEx'); $('exKeys').innerHTML = kind === 'ud' ? udAns() : cntAns(st.run.kid); exStep(); }
   function exStep(){ const E = st.ex, s = E.steps[E.i], ud = E.kind === 'ud', tr = s.t === 'try'; stopAll(); fxOff(); E.ans = null;
     const demos = E.steps.filter(x => x.t === 'demo').length;
-    [...$('exKeys').querySelectorAll('.sec')].forEach(b => secState(b)); $('exKeys').classList.remove('go'); $('exNext').className = 'btn g';
+    [...$('exKeys').querySelectorAll('.sec')].forEach(b => secState(b)); $('exKeys').classList.remove('go'); $('exNext').className = 'btn';
     $('exKeys').style.display = tr ? '' : 'none'; $('exArt').style.display = tr ? 'none' : ''; $('exZone').hidden = tr; unmark([...$('exKeys').querySelectorAll('.sec')]); $('exKeys').classList.remove('wait');
     fb('ex', '', ud ? (tr ? STR.ud.hint : '') : !tr ? STR.cnt.note : '');
     $('exTag').textContent = tr ? STR.ex.tagTry(ud ? 3 : 4) : STR.prac(ud ? 3 : 4);
@@ -1273,7 +1344,7 @@ const STR = {
     if(n >= G.total){ if(G.bonusDone || st.run.kid || G.total > 3 || gameErr(G) > 0){ if(endStage(2)) return; startEx('cnt'); return; } G.bonusDone = true; q = genUdBonus(); }
     else q = genUd(n, real(G).map(x => x.dir));
     q.ans = null; G.qs.push(q);
-    show('scUd'); head('ud'); listenText('udListen', STR.listen); $('udKeys').classList.remove('wait', 'go'); $('udNext').className = 'btn g'; udB.forEach(b => secState(b)); fb('ud', '', q.bonus ? STR.ud.bonus : STR.ud.hint);
+    show('scUd'); head('ud'); listenText('udListen', STR.listen); $('udKeys').classList.remove('wait', 'go'); $('udNext').className = 'btn'; udB.forEach(b => secState(b)); fb('ud', '', q.bonus ? STR.ud.bonus : STR.ud.hint);
     $('udNext').hidden = true; $('udListen').hidden = false; guard();
     later(() => cue(st.run.ud, 'udListen', playUd, UD_B), 200, 'play'); udB[0].focus({preventScroll: true}); }
   // one sign for right and one for wrong: the right part fills with the app's colour, a wrong choice is struck through in red
@@ -1296,10 +1367,10 @@ const STR = {
     if(q.ans !== null && !q.ok) cntBreak(q.notes, t); else q.notes.forEach(m => piano(m, t, 1.7, v)); }
   function nextCnt(first){ clearTimers('screen'); const G = st.run.cnt; if(G.qs.length >= G.total){ if(endStage(3)) return; toMic(); return; }
     const k = G.qs.length, q = genCnt(k < 3 ? k : k - 2, G.qs.map(x => x.n), st.run.kid); q.ans = null; G.qs.push(q); if(cntB.length !== (st.run.kid ? 2 : 3)) setCnt(st.run.kid);
-    fxOff(); unmark(cntB); show('scCnt'); head('cnt'); $('cntKeys').classList.remove('go'); $('cntNext').className = 'btn g'; cntB.forEach(b => secState(b)); fb('cnt', '', ''); listenText('cntListen', STR.listen);
+    fxOff(); unmark(cntB); show('scCnt'); head('cnt'); $('cntKeys').classList.remove('go'); $('cntNext').className = 'btn'; cntB.forEach(b => secState(b)); fb('cnt', '', ''); listenText('cntListen', STR.listen);
     $('cntNext').hidden = true; $('cntListen').hidden = false; guard();
     later(() => cue(st.run.cnt, 'cntListen', playCnt), 300, 'play'); cntB[0].focus({preventScroll: true}); }
-  keys($('cntKeys'), b => { const q = cur(st.run.cnt), d = STR.cnt.desc[q.n - 1] + (q.name ? ` (${q.name})` : '');
+  keys($('cntKeys'), b => { const q = cur(st.run.cnt), d = STR.cnt.desc[q.n - 1];
     answer('cnt', +b.dataset.a, q.n, STR.ud.bravo, STR.ud.right + ' ' + cap(d) + '.', STR.no, STR.cnt.were(q.n, d), () => nextCnt());
     if(q.ans !== null && !q.ok) later(playCnt, afterSpeech(700), 'play'); });
   $('cntNext').onclick = () => { if(!guarded()) nextCnt(); };
@@ -1363,11 +1434,12 @@ const STR = {
     [{c: C.muted, g: 1.3, f: 2.0, v: 1.5, p: 2.1, a: .8, al: .8}, {c: C.ink, g: 1.6, f: 3.1, v: -1.9, p: .8, a: .9, al: 1}, {c: C.accent, g: 3.2, f: 2.5, v: 2.3, p: 0, a: 1, al: 1}].forEach(L => { c.beginPath();
       for(let i = 0; i <= n; i++){ const x = Math.min(w, i * pas), u = x / w * 2 - 1, y = cy + A * bell(u) * L.a * (.72 * Math.sin(L.f * dese * Math.PI * u + L.v * t + L.p) + .28 * Math.sin(1.9 * L.f * dese * Math.PI * u - 1.3 * L.v * t + 2 * L.p)); i ? c.lineTo(x, y) : c.moveTo(x, y); }
       c.globalAlpha = L.al; c.strokeStyle = L.c; c.lineWidth = L.g; c.stroke(); c.globalAlpha = 1; }); }
-  function waveOn(kind){ Object.assign(wave, {kind, lvl: 0, lv2: 0, y: 0, to: 0, ref: null, s: 0, hit: -9, n: 0}); if(!kind) return; drawWave();
+  function waveOn(kind){ Object.assign(wave, {kind, lvl: 0, lv2: 0, y: 0, to: 0, ref: null, s: 0, hit: -9, n: 0, idle: false}); if(!kind) return; drawWave();
     if(!wave.raf){ const step = () => { wave.raf = 0; if(!wave.kind || st.screen !== WAVE_SCR[wave.kind]){ wave.kind = null; return; } drawWave(); wave.raf = requestAnimationFrame(step); }; wave.raf = requestAnimationFrame(step); } }
   const waveHit = () => { wave.hit = performance.now() / 1000; };
   // while the microphone listens: „Te ascult…” takes the place of the question and the wave runs under it. It shows only the voice, never the sound to be sung
-  function ear(kind, on, text){ const live = !!on && !text, cv = $(kind + 'Wave'), v = $(kind + 'Vd'); cv.hidden = !live; cv.closest('.screen').classList.toggle('hear', live);
+  function ear(kind, on, text){ const idle = on === 'idle', live = !!on && !idle && !text, cv = $(kind + 'Wave'), v = $(kind + 'Vd'); cv.hidden = !live && !idle; cv.closest('.screen').classList.toggle('hear', live);
+    if(idle){ if(v.classList.contains('live')){ v.textContent = ''; v.className = 'vd'; } waveOn(kind); wave.idle = true; return; }
     if(live){ v.textContent = STR.listening; v.className = 'vd live'; } else if(v.classList.contains('live')){ v.textContent = ''; v.className = 'vd'; }
     waveOn(live ? kind : null); }
   function drawWave(){ const cv = wave.kind && $(wave.kind + 'Wave'); if(!cv) return; const r = cv.getBoundingClientRect(); if(r.width < 2 || r.height < 2) return;
@@ -1375,10 +1447,10 @@ const STR = {
     if(!wave.C || wave.n++ % 45 === 0){ const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim(); wave.C = {muted: v('--muted'), ink: v('--ink'), accent: v('--accent')}; }
     const g = cv.getContext('2d'), now = performance.now() / 1000, e = Math.exp(-Math.max(0, now - wave.hit) / .17), rh = wave.kind === 'rh';
     wave.lvl += (wave.lv2 - wave.lvl) * .18; wave.y += (wave.to - wave.y) * .18; g.setTransform(D, 0, 0, D, 0, 0);
-    deseneazaVal(g, r.width, r.height, {tarie: rh ? Math.max(e, wave.lvl * .5) : wave.lvl, inaltime: wave.y / 42, timp: FX.calm() ? 0 : now, lovitura: rh ? e : 0, culori: wave.C});
-    // at the rhythm, the beats felt so far are small dots along the top of the drum, as they fell in time (the hand's own beats, not the rhythm to copy)
+    deseneazaVal(g, r.width, r.height, {tarie: rh ? Math.max(e, wave.lvl * .5) : wave.idle ? .17 + .05 * Math.sin(now * 1.3) : wave.lvl, inaltime: wave.y / 42, timp: FX.calm() ? 0 : now, lovitura: rh ? e : 0, culori: wave.C});
+    // at the rhythm, the beats felt so far are dots on the thread of the wave (picture 10 of the mock-up of 8 dec), as they fell in time (the hand's own beats, not the rhythm to copy)
     if(rh && listen && listen.kind === 'rh' && listen.taps.length){ const T = listen.taps, tot = rhTotal(listen.q); g.fillStyle = wave.C.ink;
-      T.forEach(t => { g.beginPath(); g.arc(22 + Math.min(1, (t - T[0]) / tot) * (r.width - 44), 10, 5, 0, 7); g.fill(); }); } }
+      T.forEach(t => { g.beginPath(); g.arc(22 + Math.min(1, (t - T[0]) / tot) * (r.width - 44), r.height / 2, 7, 0, 7); g.fill(); }); } }
   // where the wave sits: three points for every semitone above or below the first sound sung; a reading that jumps an octave is folded back
   function waveVoice(f){ if(!(f > 0) || !wave.kind) return; const m = 12 * Math.log2(f / 440); if(wave.ref === null) wave.ref = m; let s = m - wave.ref;
     while(s - wave.s > 10) s -= 12; while(wave.s - s > 10) s += 12; wave.s = s; wave.to = Math.max(-42, Math.min(42, s * 8)); }
@@ -1398,6 +1470,8 @@ const STR = {
       + `<path class="wv" d="${waveD(132, vy, 104, 4, 1.2)}"/>` + (hit || Math.abs(vy - mid) < 14 ? '' : `<text class="lab ink" x="${PW - 26}" y="${f1(vy + 4)}" text-anchor="end">vocea ta</text>`) + `</svg></div>`; }
   function tunerSvg(fr, d, hit){ return fr ? pitchSvg(d, hit) : ''; }
   function singIdle(){ $('singArt').innerHTML = tunerSvg(); $('singHeard').hidden = true; $('singWas').hidden = true; ear('sing', false); }
+  // before the singing the wave lies calm in the middle, barely breathing, where the voice will move (Relu, 8 dec, picture 8)
+  const singCalm = () => { $('singArt').innerHTML = ''; ear('sing', 'idle'); };
   // practice → „Acum începe testul” → test: the same for every game
   function showGo(g, then){ show('scGo'); $('goCir').classList.remove('dial'); $('goCir').innerHTML = goCirHtml(); $('goTag').textContent = STR.prac(NUM[g]).replace('Exersare', 'Test');
     $('goH').textContent = STR.go.h; $('goSub').textContent = STR.go.sub; $('goBtn').textContent = STR.go.btn; $('goBtn').onclick = () => { if(!guarded()) then(); };
@@ -1406,12 +1480,12 @@ const STR = {
   const pracDue = G => !G.prac;
   const pracDone = G => { const c = cur(G); return c && c.practice && !G.go; };
   const singHelp = q => q.practice ? STR.pracIntro.sing : STR.sing.note;
-  function nextSing(){ clearTimers('screen'); fxOff(); $('singNext').className = 'btn g'; const G = st.run.sing;
+  function nextSing(){ clearTimers('screen'); fxOff(); $('singNext').className = 'btn'; const G = st.run.sing;
     if(pracDone(G)){ G.go = true; showGo('sing', nextSing); return; }
     let q; if(pracDue(G)){ G.prac = true; q = {m: 67, practice: true}; }
     else { if(real(G).length >= G.total){ if(endStage(4)) return; nextMel(); return; } q = genSing(real(G).length, real(G).map(x => x.m)); }
     Object.assign(q, {done: false, ok: false, silent: 0, retried: false}); G.qs.push(q);
-    show('scSing'); head('sing'); singIdle(); fb('sing', '', singHelp(q));
+    show('scSing'); head('sing'); singIdle(); singCalm(); fb('sing', '', singHelp(q));
     $('singListen').hidden = false; $('singRetry').hidden = true; $('singNext').hidden = true; setMicBtn('sing', false);
     later(() => cue(st.run.sing, 'singListen', playSing), 300, 'play'); $('singMic').focus({preventScroll: true}); }
   // any octave is good (SPEC: „orice octavă e bună dacă sunetul e curat”): the voice is folded onto the nearest octave of the target.
@@ -1452,7 +1526,7 @@ const STR = {
     let t;
     if(hit){ t = STR.sing.ok + '.'; fb('sing', STR.ud.bravo, STR.sing.ok + '.' + (DEBUG ? ' ' + STR.sing.heardShort(name, ct) + dbg : ''), 'ok'); cheer('sing'); }
     else { const far = Math.abs(r.d) < 150 ? 1 : Math.abs(r.d) >= 300 ? 3 : 2, why = r.steady < .25 ? STR.sing.wobble : r.d < 0 ? STR.sing.low(far) : STR.sing.high(far);
-      t = STR.sing.no + '. ' + why; fb('sing', r.steady < .25 ? 'Ține sunetul drept' : (far === 1 ? 'Puțin mai ' : far === 3 ? 'Mult mai ' : 'Mai ') + (r.d < 0 ? 'jos' : 'sus'), (q.retried ? why.split('. ')[0].replace(/\.?$/, '.') : why) + (q.verify ? ' ' + STR.verify : '') + dbg); }
+      t = STR.sing.no + '. ' + why; fb('sing', r.steady < .25 ? 'Ține sunetul drept' : (far === 1 ? 'Puțin prea ' : far === 3 ? 'Mult prea ' : 'Prea ') + (r.d < 0 ? 'jos' : 'sus'), (q.retried ? why.split('. ')[0].replace(/\.?$/, '.') : why) + (q.verify ? ' ' + STR.verify : '') + dbg); }
     FX.play($('singVd'), 'fx-pop');
     $('singNext').textContent = q.practice ? STR.go.after : STR.next; if(hit) later(nextSing, 2600);
     say(STR.doneSay + ' ' + t); $('singNext').hidden = false; $('singRetry').hidden = hit || q.retried; guard(); (hit || q.retried ? $('singNext') : $('singRetry')).focus({preventScroll: true}); }
@@ -1479,13 +1553,13 @@ const STR = {
   function playRec(buf, t, end){ const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf; src.connect(g); g.connect(master);
     const e = Math.min(end || buf.duration, buf.duration); g.gain.setValueAtTime(1, t); g.gain.setValueAtTime(1, t + e - .25); g.gain.linearRampToValueAtTime(.0001, t + e);
     src.start(t, 0, e + .05); active.push({g, src}); soundEnd = Math.max(soundEnd, t + e + .05); }
-  const melHelp = q => q.practice ? STR.pracIntro.mel : STR.mel.before;
-  function nextMel(){ clearTimers('screen'); fxOff(); $('melNext').className = 'btn g'; const G = st.run.mel; if(G.skipped){ nextRh(); return; }
+  const melHelp = q => q.practice ? STR.pracIntro.mel : q.rec ? STR.mel.first(q.notes.length) : STR.mel.before;
+  function nextMel(){ clearTimers('screen'); fxOff(); $('melNext').className = 'btn'; const G = st.run.mel; if(G.skipped){ nextRh(); return; }
     if(pracDone(G)){ G.go = true; showGo('mel', nextMel); return; }
     let q; if(pracDue(G)){ G.prac = true; q = {song: STR.pracIntro.melSong, frag: null, notes: [65, 67, 69], practice: true}; }
     else { if(real(G).length >= G.total){ if(endStage(5)) return; nextRh(); return; } q = genMel(real(G).length, real(G).map(x => x.frag)); }
     Object.assign(q, {done: false, got: 0, silent: 0}); G.qs.push(q);
-    show('scMel'); head('mel'); $('contour').innerHTML = ''; ear('mel', false); $('contour').removeAttribute('aria-label');
+    show('scMel'); head('mel'); $('contour').innerHTML = ''; ear('mel', 'idle'); $('contour').removeAttribute('aria-label');
     fb('mel', '', melHelp(q)); $('melNext').hidden = true; $('melNote').hidden = false; $('melListen').hidden = false; setMicBtn('mel', false);
     later(() => cue(st.run.mel, 'melListen', playMel), 300, 'play'); $('melMic').focus({preventScroll: true}); }
   function startMel(){ const q = cur(st.run.mel); if(!q || q.done || listen) return;
@@ -1577,7 +1651,11 @@ const STR = {
   // while the rhythm sounds, a ball goes once round the ring and swells on every note. Nothing stays drawn, so the rhythm is copied by ear
   function playRh(then){ const q = cur(st.run.rh); if(!q) return; abortListen(); stopAll(); rhAnimStop(); const t = audio() + .15, ts = clapTimes(q.g), total = rhTotal(q);
     ts.forEach((x, i) => piano(RH_NOTE, t + x, Math.max(.12, q.g[i] * BEAT * .85), .75)); padState('wait');
-    ts.forEach(x => later(waveHit, (t + x - ctx.currentTime) * 1000, 'play'));
+    // Relu (8 dec): the wave stays alive while the rhythm sounds, but it must not show the beats, or the rhythm could be copied by eye.
+    // So it trembles at moments of its own: another number of pulses, at uneven places that keep away from the real notes.
+    { const end = ts[ts.length - 1] + .3, k = ts.length + 1 + rnd(2), fake = []; let guardN = 0;
+      while(fake.length < k && guardN++ < 200){ const x = Math.random() * end; if(ts.every(y => Math.abs(y - x) > .12) && fake.every(y => Math.abs(y - x) > .16)) fake.push(x); }
+      fake.forEach(x => later(waveHit, (t + x - ctx.currentTime) * 1000, 'play')); }
     later(() => { if(then) then(); else armRh(); }, (t + ts[ts.length - 1] - ctx.currentTime) * 1000 + 250, 'play'); }
   function padState(s){ const pad = $('pad'), mic = st.mic === 'on' && micRunning; pad.classList.toggle('off', s !== 'live'); pad.hidden = s === 'done';
     $('padBig').textContent = s === 'wait' ? STR.rh.wait : s === 'done' ? '' : mic ? STR.rh.big : STR.rh.bigTap;
@@ -1585,7 +1663,7 @@ const STR = {
     if(s !== 'done'){ $('rhLbl').textContent = ''; if(wave.kind !== 'rh') waveOn('rh'); } else waveOn(null);
     pad.setAttribute('aria-label', mic ? STR.rh.ariaMic : STR.rh.ariaTap); }
   const rhHelp = q => q.practice ? STR.pracIntro.rh : '';
-  function nextRh(){ clearTimers('screen'); fxOff(); $('rhNext').className = 'btn g'; const G = st.run.rh;
+  function nextRh(){ clearTimers('screen'); fxOff(); $('rhNext').className = 'btn'; const G = st.run.rh;
     if(pracDone(G)){ G.go = true; showGo('rh', nextRh); return; }
     let q; if(pracDue(G)){ G.prac = true; q = {id: 'eq4', ...RH.eq4, practice: true}; }
     else { if(real(G).length >= G.total){ if(endStage(6)) return; finish(); return; } q = genRh(real(G).length, real(G).map(x => x.id)); }
@@ -1653,12 +1731,19 @@ const STR = {
         const lg = sg.map((x, i) => Math.abs(Math.log(Math.max(1e-3, x) / (s * gaps[i])))), ok = lg.map(x => x <= GAP_TOL), k = ok.filter(Boolean).length, err = lg.reduce((a, x) => a + x, 0);
         if(!best || k > best.k || (k === best.k && err < best.err)) best = {k, ok, s, err}; }
       if(!best) return res;
+      // the shape must be heard: a long gap has to be clearly longer than a short one of the same rhythm (at least 1.4×, less for dotted shapes).
+      // Without this, almost equal claps passed for „long, short, short”.
+      let flat = false; const allOk = best.ok.every(Boolean); // the blame moves to the long gap only when nothing else is wrong
+      for(let i = 0; i < ng; i++) for(let j = 0; j < ng; j++){ if(gaps[i] <= gaps[j]) continue; const need = Math.min(1.4, 1 + (gaps[i] / gaps[j] - 1) * .5);
+        if(sg[i] < need * sg[j]){ flat = true; if(allOk) best.ok[i] = false; } }
       // which claps are out of place: two bad gaps side by side share the guilty clap; a lone bad gap blames its later clap (or the first one)
       const bad = new Array(n).fill(false), ok = best.ok;
       for(let i = 0; i < ng; i++){ if(ok[i]) continue; if(i + 1 < ng && !ok[i + 1]){ bad[i + 1] = true; i++; } else bad[i === 0 && ng > 1 && ok[1] ? 0 : i + 1] = true; }
-      const ex = gapsToTimes(gaps).map(x => x * best.s / BEAT), off = median(taps.map((t, j) => t - ex[j]).filter((_, j) => !bad[j]));
+      // the first clap is where the player starts, it cannot be early or late: when the first gap is the wrong one, the second clap is to blame (Relu's list, 8 dec)
+      const first = bad[0]; if(first){ bad[0] = false; bad[1] = true; }
+      const ex = gapsToTimes(gaps).map(x => x * best.s / BEAT), off = first ? taps[0] - ex[0] : median(taps.map((t, j) => t - ex[j]).filter((_, j) => !bad[j]));
       res.marks = bad.map(x => !x); res.dev = taps.map((t, j) => t - off - ex[j]); res.ok = res.marks.filter(Boolean).length; res.scale = +(best.s / BEAT).toFixed(2);
-      res.pts = res.ok === n ? 1 : res.ok === n - 1 && n >= 4 ? .5 : 0; return res; }
+      res.pts = flat ? 0 : res.ok === n ? 1 : res.ok === n - 1 && n >= 4 ? .5 : 0; return res; }
     const ex = gapsToTimes(gaps), E = Math.min(...gaps) * BEAT, tol = Math.max(.06, .32 * E); let best = null;
     for(let s = .5; s <= 2.2001; s += .02) for(const i of [0, 1]) for(const j of [0, 1]){ if(i >= n || j >= m) continue; const b = taps[j] - s * ex[i];
       const r = alignRh(ex, taps.map(t => (t - b) / s), tol); if(!best || r.val > best.val) best = {...r, s}; }
@@ -1705,8 +1790,10 @@ const STR = {
     // So the melody counts only when it is „Foarte bine”, and then, like a voice that hits the notes, it lifts „De antrenat” to „Ai ureche”.
     const melCounts = w[3] === 2;
     const counted = [0, 1, 3, 4].filter(i => w[i] !== null && (i !== 3 || melCounts) && (i !== 1 || !R.kid || w[1] === 2));
-    const misses = counted.reduce((a, i) => a + gameErr(Gs[i]), 0), weak = counted.filter(i => w[i] === 0);
-    let level = misses <= 1 ? 2 : weak.length <= 1 ? 1 : 0; const raised = level === 0 && vok, raisedMel = level === 0 && !vok && w[3] === 2; if(raised || raisedMel) level = 1;
+    // Relu (8 dec): the two first games, loud or soft and long or short, count in the level like the others
+    const minis = [(st.miniRes || {}).vol, (st.miniRes || {}).dur].filter(a => a && a.length), mMiss = minis.reduce((a, m) => a + m.filter(x => !x).length, 0), mWeak = minis.filter(m => m.filter(x => !x).length >= 2).length;
+    const misses = counted.reduce((a, i) => a + gameErr(Gs[i]), 0) + mMiss, weak = counted.filter(i => w[i] === 0);
+    let level = misses <= 1 ? 2 : weak.length + mWeak <= 1 ? 1 : 0; const raised = level === 0 && vok, raisedMel = level === 0 && !vok && w[3] === 2; if(raised || raisedMel) level = 1;
     const heard = R.ud.qs.filter(q => q.res === 1 && q.dir !== 'same').map(q => q.d), fine = heard.length ? Math.min(...heard) : null;
     return {level, w, counted, weak, vok, raised, raisedMel, misses, kid: !!R.kid, checked: counted.some(i => Gs[i].total > 3), fine}; }
   function finish(){ const R = st.run; R.done = true; stopMic(); st.mic = st.mic === 'on' ? 'off' : st.mic;
@@ -1740,7 +1827,7 @@ const STR = {
     { const NM = ['Tare sau încet', 'Lung sau scurt', ...STR.games], W7 = [...(rec.m || [null, null]), ...w];
       $('resRows').innerHTML = F.map((f, i) => `<div class="rr${W7[i] === 0 ? ' lo' : ''}"><i class="f" style="width:${move ? 0 : Math.round(f * 100)}%"></i><span>${NM[i]}</span><em>${W7[i] === null || W7[i] === undefined ? STR.words.skip : STR.words[W7[i]]}</em></div>`).join(''); }
     // the explanation: one thing in bold, then one line
-    const names = weak.map(i => V.names[i]), clean = w.every(x => x === null || x === 2) && (rec.m || []).every(x => x === null || x === undefined || x === 2), listed = list(counted.map(i => STR.res.basisNames[i]).filter(Boolean));
+    const names = weak.map(i => V.names[i]), clean = w.every(x => x === null || x === 2) && (rec.m || []).every(x => x === null || x === undefined || x === 2), listed = list([...(rec.m || []).map((x, i) => x === null || x === undefined ? null : STR.res.miniNames[i]), ...counted.map(i => STR.res.basisNames[i])].filter(Boolean));
     const tipFor = weak.length ? weak[0] : voiceWeak ? 2 : -1, tip = lv === 2 && !voiceWeak ? V.tipTop : tipFor >= 0 ? V.tips[tipFor] : V.tipTop;
     let lead, rest;
     if(lv === 2){ lead = (clean ? V.top[3] : rec.checked ? V.top[2] : V.top[1]) + (voiceWeak ? ' ' + V.voiceToo : ''); rest = STR.res.counted(listed); }
@@ -1755,11 +1842,13 @@ const STR = {
     const need = new Set(); if(w[0] === 0 || w[1] === 0 || w[2] === 0 || w[3] === 0) need.add(kid && w[0] === 0 ? 1 : 0); if(w[4] === 0) need.add(1);
     const app = need.has(0) ? 0 : need.has(1) ? 1 : 0, line = (need.size ? STR.res.practise : STR.res.nextApp)(STR.res.recs[app]), L = $('resLink');
     // a real link only on the Fermata site, where the other apps live next to this one
-    if(ON_SITE){ L.href = STR.res.files[app]; L.textContent = line + ' ↗'; L.className = 'lnk'; } else { L.removeAttribute('href'); L.textContent = line; L.className = 'lnk plain'; }
+    if(ON_SITE){ L.href = STR.res.files[app]; L.textContent = line; L.className = 'lnk go'; } else { L.removeAttribute('href'); L.textContent = line; L.className = 'lnk plain'; }
     const mSay = (rec.m || []).map((x, i) => x === null || x === undefined ? '' : `${['Tare sau încet', 'Lung sau scurt'][i]}, ${STR.words[x]}. `).join('');
     $('resCir').setAttribute('aria-label', mSay + STR.games.map((g, i) => `${g}, ${w[i] === null ? STR.words.skip : STR.words[w[i]]}.`).join(' '));
     say(head1 + '. ' + mSay + STR.games.map((g, i) => `${g}, ${w[i] === null ? STR.words.skip : STR.words[w[i]]}.`).join(' ') + ' ' + lead + ' ' + rest + (lv !== 1 || !weak.length || rec.raised || rec.raisedMel ? ' ' + tip : '') + ' ' + line + '.');
     if(move) later(() => resultShow(rec), 450); }
+  // back to the first screen without deleting anything: to hand the phone to the child, or to leave (the list of 8 dec)
+  $('home').textContent = STR.res.home; $('home').onclick = () => { if(ETAPA){ location.hash = ''; location.reload(); return; } st.viewingLast = false; renderStart(); show('scStart'); };
   $('again').onclick = async () => { if(ETAPA){ location.reload(); return; } audio(); await loadPiano(); const kid = st.viewingLast && st.last ? !!st.last.kid : !!st.kid; st.kid = kid; st.viewingLast = false; st.jump = 0;
     st.run = newRun(kid); st.miniRes = {}; if(st.mic !== 'denied' && st.mic !== 'none') st.mic = 'off'; afterWelcome(); };
 
