@@ -461,6 +461,11 @@ body:not(.win) #scSing:has(#singMic[hidden]) #singNext,body:not(.win) #scMel:has
 /* the result: a little air between the title and the first row */
 #scRes .q.t{font-size:52px}
 .res{margin-top:13px}
+.probe{height:auto;min-height:96px;padding:16px 22px}
+
+/* Relu: scrisul mic de la pornire mai mare si asezat optic pe linia butonului rotunjit */
+.low .lnk{font-size:19px;line-height:26px;margin-left:8px;margin-top:10px}
+.low .help{font-size:17px;margin-left:8px;margin-right:8px}
 </style>
 </head>
 <body>
@@ -646,8 +651,8 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address is
 const STR = {
   brand: 'Ureche', loading: 'Se încarcă…',
   start: { tag: 'Șapte jocuri, cinci minute', h: 'Ai ureche<br>muzicală?', sub: 'Șapte jocuri scurte, cam cinci minute.<br>Fără partitură, fără teorie.', go: 'Fac eu testul', lastL: 'Ultimul rezultat', lastKid: 'copilul', kid: 'Îl face copilul meu · 6–9 ani', kidNote: 'Stați lângă copil și citiți-i întrebările. Ascultă și răspunde el.', last: (v, d) => `Ultimul rezultat, ${v} (${d})`,
-    probes: ['Tare–încet', 'Lung–scurt', 'Sus–jos', 'Câte note', 'Cântă', 'Melodia', 'Ritmul'], stairsAria: 'Ascultă pianul. Atinge ca să verifici sunetul.', probeW: 'Ascultă pianul', probeS: 'Atinge ca să verifici sunetul.', say: 'Fără partitură, fără teorie.',
-    check: 'Verifică sunetul, atinge treptele', checkHelp: 'Nu se aude? Scoate telefonul de pe silențios.' },
+    probes: ['Tare–încet', 'Lung–scurt', 'Sus–jos', 'Câte note', 'Cântă', 'Melodia', 'Ritmul'], stairsAria: 'Verificăm sunetul. Atinge aici. Dacă auzi pianul, telefonul are sunetul pornit.', probeW: 'Verificăm sunetul', probeS: 'Atinge aici. Dacă auzi pianul, telefonul are sunetul pornit.', say: 'Fără partitură, fără teorie.',
+    check: 'Verifică sunetul, atinge treptele', checkHelp: 'Dacă nu se aude nimic, sunetul e oprit. Scoate telefonul din modul silențios.' },
   games: ['Sus sau jos', 'Câte note auzi', 'Cântă ce auzi', 'Ține minte melodia', 'Bate ritmul'],
   tag: (g, i, n) => `Jocul ${g} · Test · ${i} din ${n}`, prac: g => `Jocul ${g} · Exersare`, ok: 'Corect', no: 'De data asta nu',
   go: { h: 'Acum începe testul', n: 'întrebări', sub: 'De acum se punctează. Dacă greșești una, mai primești două, ca să nu decidă norocul.', btn: 'Începem testul', after: 'Mai departe' },
