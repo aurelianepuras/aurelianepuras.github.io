@@ -473,7 +473,7 @@ body:not(.win) #scSing:has(#singMic[hidden]) #singNext,body:not(.win) #scMel:has
 .probe > span:first-child{display:contents}
 .probe .w{grid-column:1;grid-row:1;font-size:27px;white-space:nowrap}
 .probe .stairs{grid-column:2;grid-row:1;height:34px;gap:3px}
-.probe .stairs i{width:7px}
+.probe .stairs i{width:6px}
 .probe .s{grid-column:1 / -1;grid-row:2;margin-top:0;font-size:16px}
 /* pe telefoanele scunde titlul scade, spațiile se strâng, iar butonul rămâne lipit jos, la vedere */
 @media (max-height:700px){
@@ -764,7 +764,7 @@ const STR = {
     note: 'Câte un „na” pe fiecare sunet.', now: 'Când ai terminat, apasă „Gata, am cântat”.',
     got: (x, y) => x === 0 ? `N-ai nimerit niciun pas din ${y}.` : `Ai nimerit ${x === 1 ? 'un pas' : x + ' pași'} din ${y}.`, gotSay: (x, y) => `${x === 0 ? 'Niciun pas' : x === 1 ? 'Un pas' : x + ' pași'} din ${y}.`,
     ord: ['Primul', 'Al doilea', 'Al treilea', 'Al patrulea', 'Al cincilea', 'Al șaselea', 'Al șaptelea', 'Al optulea'],
-    high: o => `${o} sunet a fost prea sus.`, low: o => `${o} sunet a fost prea jos.`, miss: o => `${o} sunet lipsește.`,
+    high: o => `${o} sunet a fost prea sus.`, low: o => `${o} sunet a fost prea jos.`, miss: o => `${o} sunet lipsește.`, stepHigh: o => `${o} sunet a venit prea sus față de cel dinainte.`, stepLow: o => `${o} sunet a venit prea jos față de cel dinainte.`,
     was: s => `Era „${s}”.`, micAria: 'Cântă acum', stopAria: 'Gata, am cântat', aria: (n, k) => `Melodia, ${n} pași, ${k === 1 ? 'unul nimerit' : k + ' nimeriți'}`,
     silent: 'N-am auzit nimic. Cântă puțin mai tare și încearcă iar.' },
   rh: { q: 'Ascultă, apoi bate ritmul la fel', listen: 'Ascultă ritmul', big: 'Bate din palme', bigTap: 'Bate aici', wait: 'Întâi ascultă', waitTap: 'Apoi bați aici, cu degetul.', waitMic: 'Apoi bați din palme, lângă telefon.', small: 'Lângă telefon, în ritm.', smallTap: 'Cu degetul, oriunde pe placă.', tapHelp: '', micHelp: 'Merge și cu degetul, pe placă.',
@@ -774,7 +774,7 @@ const STR = {
     early: o => `${o} bătaie a venit prea devreme.`,
     many: (e, l, m) => [e ? `${e === 1 ? 'O bătaie a venit' : e + ' bătăi au venit'} prea devreme.` : '', l ? `${l === 1 ? 'O bătaie a venit' : l + ' bătăi au venit'} prea târziu.` : '', m ? `${m === 1 ? 'O bătaie lipsește' : m + ' bătăi lipsesc'}.` : ''].filter(Boolean).join(' '), late: o => `${o} bătaie a venit prea târziu.`, missing: o => `${o} bătaie lipsește.`,
     none: 'N-am auzit nicio bătaie. Bate mai tare sau atinge placa.', pattern: l => `Ritmul a fost ${l}.` },
-  words: { 2: 'Foarte bine', 1: 'Bine', 0: 'De exersat', skip: 'Sărit' },
+  words: { 2: 'Foarte bine', 1: 'Bine', 0: 'De exersat', skip: 'Sărit', out: 'Nu a contat' },
   res: { tag: 'La testul de azi', levels: ['Urechea ta are nevoie de antrenament.', 'Ai ureche muzicală.', 'Ai ureche muzicală foarte bună.'], steps: ['De antrenat', 'Ai ureche', 'Foarte bună'],
     again: 'Încă o dată', home: 'Înapoi la început', recs: ['Intervale', 'Ritm', 'Note'], files: ['intervale.html', 'ritm.html', 'note.html'], practise: a => `Exersează cu aplicația ${a}`, nextApp: a => `Pasul următor, aplicația ${a}`, saved: 'Rezultatul de data trecută',
     basis: list => `Au contat ${list}. Vocea poate doar să ajute.`, short: ['Sus–jos', 'Câte note', 'Cântă', 'Melodia', 'Ritmul'], basisNames: ['sus-jos', 'câte note', null, 'melodia', 'ritmul'], miniNames: ['tare-încet', 'lung-scurt'],
@@ -859,7 +859,7 @@ const STR = {
   // ---------- texts into the page ----------
   $('brand').textContent = STR.brand; $('openSettings').setAttribute('aria-label', STR.aria.settings); $('bar').setAttribute('aria-label', STR.aria.bar);
   $('startTag').textContent = STR.start.tag; $('startH').innerHTML = STR.start.h; $('begin').textContent = STR.start.go; $('beginKidT').textContent = STR.start.kid; $('learnKid').textContent = STR.start.kidNote;
-  $('stairs').innerHTML = Array.from({length: 7}, (_, i) => `<i style="height:${Math.round((20 + i * 6) / 56 * 100)}%"></i>`).join(''); $('probeW').textContent = STR.start.probeW; $('probeS').textContent = STR.start.probeS; $('startSay').textContent = STR.start.say; $('startCir').setAttribute('aria-label', STR.start.stairsAria); $('soundHelp').innerHTML = STR.start.checkHelp;
+  $('stairs').innerHTML = Array.from({length: 8}, (_, i) => `<i style="height:${30 + i * 10}%"></i>`).join(''); $('probeW').textContent = STR.start.probeW; $('probeS').textContent = STR.start.probeS; $('startSay').textContent = STR.start.say; $('startCir').setAttribute('aria-label', STR.start.stairsAria); $('soundHelp').innerHTML = STR.start.checkHelp;
   $('learnTag').textContent = STR.learn.tag; $('learnH').innerHTML = STR.learn.h; $('learnSub').innerHTML = STR.learn.sub; $('learnGo').textContent = STR.learn.go;
   { const pl = (id, t, c, a) => `<button class="sec" id="${id}" aria-label="${a}"><span class="lt"><span class="spk">${ICON_SPK}</span><span class="lbd">${t}</span></span><span class="lb">${c}</span></button>`;
     $('learnCir').innerHTML = pl('stHi', STR.learn.hi, STR.ud.upS, STR.learn.hiAria) + pl('stSame', STR.ud.same, STR.ud.sameS, STR.ud.same + ', ' + STR.ud.sameS) + pl('stLo', STR.learn.lo, STR.ud.downS, STR.learn.loAria); }
@@ -894,9 +894,10 @@ const STR = {
   // ---------- the questions (pure functions, tested a few hundred times) ----------
   // every game: 3 questions; the first miss (or „aproape”) adds 2 checking questions → 5. k = 0, 1, 2 the three, 3 and 4 the checks.
   // 1. up or down: the distance gets smaller; the two checking questions stay in the hard half
-  // the step gets smaller after every question: a big leap, a tone, a semitone; the checks: a tone, a semitone.
+  // the step gets smaller after every question: a big leap, a middle one, a small one; the checks: middle, small.
+  // No semitones (Relu, 8 dec 2026: they sound strange, he wants wider distances so the answer is understood): the smallest step is a whole tone.
   // From the second question on, one in four is „la fel” (never two in a row), so a guess has one chance in three.
-  const UD_LO = 48, UD_HI = 84, UD_STEPS = [[6, 7, 8, 9, 10, 11, 12], [3, 4, 5], [1, 2], [3, 4, 5], [1, 2]], shuffle = a => { a = [...a]; for(let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const UD_LO = 48, UD_HI = 84, UD_STEPS = [[7, 8, 9, 10, 11, 12], [4, 5, 6], [2, 3], [4, 5, 6], [2, 3]], shuffle = a => { a = [...a]; for(let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function genUd(k, dirs){ const G = st.run && st.run.ud || {}; G.ord = G.ord || [...shuffle([0, 1, 2]), ...shuffle([3, 4])]; const d = pick(UD_STEPS[G.ord[Math.min(k, 4)]]); // the three weights of the test stay, their order is drawn anew every time
     if(dirs[dirs.length - 1] !== 'same' && Math.random() < .25){ const m = UD_LO + rnd(UD_HI - UD_LO + 1); return {a: m, b: m, dir: 'same', d: 0}; }
     const moves = dirs.filter(x => x !== 'same'); let dir = rnd(2) ? 'up' : 'down';
@@ -1241,8 +1242,9 @@ const STR = {
   $('begin').onclick = () => begin(false); $('beginKid').onclick = () => begin(true);
   // the sound check: the five parts light up one after another, Do Re Mi Fa Sol, so nobody thinks the app is broken
   async function hop(){ audio(); await loadPiano(); stopAll(); clearTimers('play'); const parts = [...$('stairs').children], t = ctx.currentTime + .05; parts.forEach(x => x.classList.remove('lit'));
-    SCALE7.forEach((m, i) => { piano(m, t + i * .2, i === SCALE7.length - 1 ? .9 : .3, .9); later(() => parts.forEach((x, k) => x.classList.toggle('lit', k <= i)), i * 200 + 50, 'play'); });
-    later(() => parts.forEach(x => x.classList.remove('lit')), 2300, 'play'); }
+    // Relu (8 dec): the scale goes all the way, with the upper Do as the eighth step
+    const SC = [...SCALE7, 72]; SC.forEach((m, i) => { piano(m, t + i * .2, i === SC.length - 1 ? .9 : .3, .9); later(() => parts.forEach((x, k) => x.classList.toggle('lit', k <= i)), i * 200 + 50, 'play'); });
+    later(() => parts.forEach(x => x.classList.remove('lit')), 2500, 'play'); }
   $('startCir').addEventListener('click', hop);
   $('seeLast').onclick = async () => { openSheet(false); abortListen(); stopMic(); if(st.mic === 'on') st.mic = 'off'; audio(); loadPiano(); st.viewingLast = true; show('scRes'); renderResult(st.last); };
   ['stLo', 'stHi'].forEach(id => { const b = $(id), go = () => { audio(); piano(id === 'stHi' ? 72 + rnd(13) : 48 + rnd(13), ctx.currentTime + .02, 1.1, .9); b.classList.add('play'); setTimeout(() => b.classList.remove('play'), 600); }; b.addEventListener('click', go); });
@@ -1258,9 +1260,11 @@ const STR = {
   function miniLabels(k){ const M = k && MINI[k], set = (a, t, c0) => { const b = udB.find(x => x.dataset.a === a), w = b.querySelector('.lbd'), c = b.querySelector('.lb'); if(!w.dataset.o){ w.dataset.o = w.textContent; c.dataset.o = c.textContent; b.dataset.o = b.getAttribute('aria-label') || ''; }
       w.textContent = M ? t : w.dataset.o; c.textContent = M ? c0 : c.dataset.o; b.setAttribute('aria-label', M ? t + ', ' + c0 : b.dataset.o); };
     set('up', M && M.up, M && M.upS); set('down', M && M.down, M && M.downS); set('same', 'La fel', M && M.sameC); }
-  function miniGen(kind){ const vol = kind === 'vol', L = vol ? [.15, .32, .6, .95] : [.18, .4, .8, 1.5];
-    // the first sound says nothing by itself: it can be almost any of the four steps, so the two must be compared
-    const mk = (lvl, dir) => { const m = 55 + rnd(22); if(dir === 'same'){ const v = pick(L); return {m, a: v, b: v, dir}; } const gap = lvl ? 1 : 2 + rnd(2), i = rnd(L.length - gap), lo = L[i], hi = L[i + gap]; return dir === 'up' ? {m, a: lo, b: hi, dir} : {m, a: hi, b: lo, dir}; };
+  // Relu on his phone (8 dec 2026): the close pairs were not different enough, and at loud or soft both sounded soft.
+  // So a pair that differs is always one from the low side and one from the high side: loud is truly loud (4 to 10 times the soft one),
+  // long is 3 to 9 times the short one. „La fel” is never the very soft or the very short sound.
+  function miniGen(kind){ const vol = kind === 'vol', LOW = vol ? [.1, .2] : [.2, .35], HIGH = vol ? [1, .8] : [1.8, 1.2], SAME = vol ? [.3, .6, 1] : [.3, .7, 1.4];
+    const mk = (lvl, dir) => { const m = 55 + rnd(22); if(dir === 'same'){ const v = pick(SAME); return {m, a: v, b: v, dir}; } const i = lvl ? 1 : 0, lo = LOW[i], hi = HIGH[i]; return dir === 'up' ? {m, a: lo, b: hi, dir} : {m, a: hi, b: lo, dir}; };
     let d; do { d = [0, 1, 2, 3].map(() => rnd(4) ? (rnd(2) ? 'up' : 'down') : 'same'); } while(d.filter(x => x === 'same').length > 2 || new Set(d).size < 2);
     const lv = shuffle([0, 0, 1, 2]); return [{...mk(0, rnd(2) ? 'up' : 'down'), practice: true}, ...d.map((dir, i) => mk(lv[i], dir))]; }
   function miniStart(kind, then){ const M = MINI[kind]; st.mini = {kind, then, i: 0, qs: miniGen(kind), ans: null}; show('scGo'); $('goCir').classList.remove('dial');
@@ -1295,8 +1299,8 @@ const STR = {
     if(kind === 'ud'){ const d3 = rnd(2) ? 'up' : 'down', t1 = rnd(2) ? 'up' : 'down', t2 = t1 === 'up' ? 'down' : 'up';
       const mk = (d, dir) => { const lo = UD_LO + rnd(UD_HI - UD_LO + 1 - d); return dir === 'up' ? {a: lo, b: lo + d, dir} : {a: lo + d, b: lo, dir}; };
       const same = UD_LO + rnd(UD_HI - UD_LO + 1), s2 = UD_LO + rnd(UD_HI - UD_LO + 1), R = (a, b) => a + rnd(b - a + 1);
-      const demos = shuffle([{t: 'demo', ...mk(R(6, 12), 'up')}, {t: 'demo', ...mk(R(4, 12), 'down')}, {t: 'demo', ...mk(R(1, 5), d3)}]); demos.splice(1 + rnd(3), 0, {t: 'demo', a: same, b: same, dir: 'same'});
-      return shuffle([{t: 'try', ...mk(R(4, 12), t1)}, rnd(3) ? {t: 'try', ...mk(R(1, 8), t2)} : {t: 'try', a: s2, b: s2, dir: 'same'}]); } // „La fel” is tried too, before the test
+      const demos = shuffle([{t: 'demo', ...mk(R(6, 12), 'up')}, {t: 'demo', ...mk(R(4, 12), 'down')}, {t: 'demo', ...mk(R(2, 5), d3)}]); demos.splice(1 + rnd(3), 0, {t: 'demo', a: same, b: same, dir: 'same'});
+      return shuffle([{t: 'try', ...mk(R(4, 12), t1)}, rnd(3) ? {t: 'try', ...mk(R(2, 8), t2)} : {t: 'try', a: s2, b: s2, dir: 'same'}]); } // „La fel” is tried too, before the test
     const lo = 60 + rnd(2); return [{t: 'demo3', notes: st.run.kid ? [[64], [60, 69]] : [[64], [60, 67], [lo, lo + 4, lo + 7]]}, {t: 'try', n: 2, notes: [62, 72 - rnd(2)]}]; }
   function startEx(kind){ st.ex = {kind, steps: exSteps(kind), i: 0, ans: null}; show('scEx'); $('exKeys').innerHTML = kind === 'ud' ? udAns() : cntAns(st.run.kid); exStep(); }
   function exStep(){ const E = st.ex, s = E.steps[E.i], ud = E.kind === 'ud', tr = s.t === 'try'; stopAll(); fxOff(); E.ans = null;
@@ -1587,6 +1591,7 @@ const STR = {
     else if(L.seg && now - L.seg.t1 > .12){ L.pend = []; segClose(L); } }
   // compare: the melody may start on any note (only the steps between notes count), a note is right within ~60 cents.
   // Returns the notes hit and, for every note missed, the sung note in its place (to say „prea sus / prea jos”).
+  const STEP_TOL = .9, FIRST_TOL = 1.6; // a step is right within 90 cents of the step of the melody; the first step gets more room, because the voice finds its place on the first note
   function judgeMel(target, sung){ const n = target.length, m = sung.length; let best = {k: 0, cost: 1e9, hit: new Array(n).fill(false), map: new Array(n).fill(-1), o: 0};
     if(!m) return best; const offs = new Set(); sung.forEach(s => target.forEach(t => offs.add(Math.round((s - t) * 20) / 20)));
     for(const o of offs){ const D = [], B = []; for(let i = 0; i <= n; i++){ D.push(new Array(m + 1).fill(0)); B.push(new Array(m + 1).fill(0)); }
@@ -1599,7 +1604,16 @@ const STR = {
     for(let i = 0; i < n; i++){ if(best.hit[i]) continue; let a = i - 1; while(a >= 0 && !best.hit[a]) a--; let b = i + 1; while(b < n && !best.hit[b]) b++;
       const j0 = a >= 0 ? best.map[a] + 1 : 0, j1 = b < n ? best.map[b] - 1 : m - 1, j = j0 + (i - a - 1);
       if(j <= j1 && j < m) dev[i] = sung[j] - best.o - target[i]; }
-    best.dev = dev; return best; }
+    best.dev = dev; best.steps = Math.max(0, best.k - 1);
+    // Relu (8 dec): „nimeni nu-ți cântă la început o notă sută la sută curat”. The way a teacher listens: what counts is each step, from one note
+    // to the next. A voice that starts a little off and then finds its place, or drifts on the way, loses only the step where it slipped,
+    // not the whole melody. Used when as many notes were sung as the melody has, and only when it gives the singer more.
+    if(m === n && n > 1){ const so = target.slice(1).map((t, i) => Math.abs((sung[i + 1] - sung[i]) - (t - target[i])) <= (i ? STEP_TOL : FIRST_TOL)), ns = so.filter(Boolean).length;
+      if(ns > best.steps){ const hit = target.map((_, i) => !!(so[i - 1] || so[i]));
+        const dv = target.map((t, i) => { if(hit[i]) return null; let a = -1; for(let d = 1; d < n && a < 0; d++){ if(hit[i - d]) a = i - d; else if(hit[i + d]) a = i + d; }
+          return a < 0 ? sung[i] - best.o - t : sung[i] - (sung[a] - target[a]) - t; });
+        Object.assign(best, {steps: ns, road: so, hit, dev: dv, k: hit.filter(Boolean).length, byStep: true}); } }
+    return best; }
   // the whole melody, repeated notes folded, then the result spread back over every note heard
   function judgeMelFull(notes, sung){ const g = groupsOf(notes), r = judgeMel(fold(notes), sung);
     const hit = notes.map((_, i) => r.hit[g[i]]), dev = notes.map((_, i) => r.dev[g[i]]); return {k: hit.filter(Boolean).length, kf: r.k, hit, dev, o: r.o}; }
@@ -1616,7 +1630,7 @@ const STR = {
     const sang = F.map((m, i) => r.hit[i] ? m : r.dev[i] === null || r.dev[i] === undefined ? null : m + Math.max(-6, Math.min(6, r.dev[i])));
     const all = F.concat(sang.filter(x => x !== null)), lo = Math.min(...all), span = Math.max(4, Math.max(...all) - lo);
     const X = i => n > 1 ? px + i * (PW - 2 * px) / (n - 1) : PW / 2, Y = m => H - py - (m - lo) / span * (H - 2 * py); let s = '', miss = false;
-    for(let i = 0; i < n - 1; i++) s += `<path class="road${r.hit[i] && r.hit[i + 1] ? ' ok' : ''}" d="M${f1(X(i))} ${f1(Y(F[i]))}L${f1(X(i + 1))} ${f1(Y(F[i + 1]))}"/>`;
+    for(let i = 0; i < n - 1; i++) s += `<path class="road${(r.road ? r.road[i] : r.hit[i] && r.hit[i + 1]) ? ' ok' : ''}" d="M${f1(X(i))} ${f1(Y(F[i]))}L${f1(X(i + 1))} ${f1(Y(F[i + 1]))}"/>`;
     F.forEach((m, i) => { const x = f1(X(i)), y = Y(m); if(r.hit[i]){ s += `<circle class="nt" cx="${x}" cy="${f1(y)}" r="${RR}"/>`; return; }
       miss = true; s += `<circle class="nt want" cx="${x}" cy="${f1(y)}" r="${RR - 1}"/>`; if(sang[i] === null) return;
       let y2 = Y(sang[i]); if(Math.abs(y2 - y) < GAP) y2 = y + (r.dev[i] > 0 ? -GAP : GAP);
@@ -1628,10 +1642,12 @@ const STR = {
     ear('mel', false); $('melMic').hidden = true; $('melListen').hidden = true; $('melNote').hidden = true;
     // judged and drawn on the melody with repeats folded: one dot for every different note, as it is sung on „na”
     const segs = cleanSegs(L.segs, fold(q.notes).length);
-    const F = fold(q.notes), r = judgeMel(F, segs.map(s => s.m)), n = F.length, of = n - 1, steps = Math.max(0, r.k - 1);
+    const F = fold(q.notes), r = judgeMel(F, segs.map(s => s.m)), n = F.length, of = n - 1, steps = r.steps;
     q.done = true; q.got = steps; q.of = of; q.sung = segs.map(s => +s.m.toFixed(2)); q.res = melRes(steps, of); const before = G.total; recount(G); q.verify = G.total > before; head('mel');
     drawMel(F, r); $('contour').setAttribute('aria-label', STR.mel.aria(of, steps));
-    const wi = r.hit.findIndex(x => !x), ord = STR.mel.ord[wi] || '', why = wi < 0 ? '' : r.dev[wi] === null ? STR.mel.miss(ord) : r.dev[wi] > 0 ? STR.mel.high(ord) : STR.mel.low(ord);
+    let why;
+    if(r.byStep){ const si = r.road.findIndex(x => !x), sm = segs.map(s => s.m); why = si < 0 ? '' : (sm[si + 1] - sm[si]) - (F[si + 1] - F[si]) > 0 ? STR.mel.stepHigh(STR.mel.ord[si + 1] || '') : STR.mel.stepLow(STR.mel.ord[si + 1] || ''); }
+    else { const wi = r.hit.findIndex(x => !x), ord = STR.mel.ord[wi] || ''; why = wi < 0 ? '' : r.dev[wi] === null ? STR.mel.miss(ord) : r.dev[wi] > 0 ? STR.mel.high(ord) : STR.mel.low(ord); }
     fb('mel', q.res === 1 ? STR.ud.bravo : STR.mel.got(steps, of).replace(/\.$/, ''), `${q.res === 1 ? STR.mel.got(steps, of) + ' ' : ''}${why ? why + ' ' : ''}${q.practice ? '' : STR.mel.was(q.song)}${q.verify ? ' ' + STR.verify : ''}${DEBUG ? ' [auzit: ' + segs.map(x => STR.sing.names[((Math.round(x.m) % 12) + 12) % 12]).join(' ') + ']' : ''}`, q.res === 1 ? 'ok' : '');
     say(STR.doneSay + ' ' + STR.mel.gotSay(steps, of) + (why ? ' ' + why : '') + (q.practice ? '' : ' ' + STR.mel.was(q.song)));
     FX.play($('melVd'), 'fx-pop'); if(q.res === 1) cheer('mel');
@@ -1774,15 +1790,16 @@ const STR = {
   // ---------- the verdict ----------
   // THE RULE (the same, in words, in SPEC.md):
   //  • Every game: 3 questions; the first miss (or „aproape”) brings 2 checking questions. A miss counts 1, „aproape” counts 1/2.
-  //  • Word of a game: 0 misses → Foarte bine; up to 1 → Bine; more → De exersat.
+  //  • Word of a game (Relu, 8 dec 2026, after the check of the rules): up to 1 miss → Foarte bine (so a miss with both checks right loses nothing,
+  //    as the screen promises); up to 2 → Bine; more → De exersat. The two first games have 4 fixed questions and the same thresholds.
   //  • The verdict rests on the listening games: Sus sau jos, Câte note, Ține minte melodia, Aplaudă ritmul.
   //    The melody is sung, so it counts only if it has no miss, or if the voice proved it can hit notes at „Cântă ce auzi” (voice OK, below).
-  //  • Foarte bună: at most 1 miss in total over the games that count — so after a miss both checks must be right, everywhere.
+  //  • Foarte bună: every game that counts is „Foarte bine” (one miss forgiven in each game, so the level does not get harder when a game is added).
   //  • Ai ureche: at most one counted game is „De exersat”.
   //  • Antrenament: two or more counted games are „De exersat”.
   //  • Voice OK = at least 2 notes hit at „Cântă ce auzi” and at least 60 % of those sung (2 of 3, 3 of 5). Voice OK lifts the verdict to at least
   //    „Ai ureche”; the voice never lowers it. A refused microphone or a skipped game lowers nothing.
-  const word = G => { const n = settled(G).length; if(!n) return null; const e = gameErr(G); return e === 0 ? 2 : e <= 1 ? 1 : 0; };
+  const word = G => { const n = settled(G).length; if(!n) return null; const e = gameErr(G); return e <= 1 ? 2 : e <= 2 ? 1 : 0; };
   function voiceOk(R){ if(R.sing.skipped) return false; const a = settled(R.sing), h = a.filter(q => q.res === 1).length; return h >= 2 && h / a.length >= .6; }
   //  • Children (6–9): „Câte note” counts only when it is „Foarte bine”: it can help, never lower (two notes melting into one is normal at that age).
   function verdict(R){ const Gs = [R.ud, R.cnt, R.sing, R.mel, R.rh], w = Gs.map(G => G.skipped ? null : word(G)), vok = voiceOk(R);
@@ -1791,9 +1808,9 @@ const STR = {
     const melCounts = w[3] === 2;
     const counted = [0, 1, 3, 4].filter(i => w[i] !== null && (i !== 3 || melCounts) && (i !== 1 || !R.kid || w[1] === 2));
     // Relu (8 dec): the two first games, loud or soft and long or short, count in the level like the others
-    const minis = [(st.miniRes || {}).vol, (st.miniRes || {}).dur].filter(a => a && a.length), mMiss = minis.reduce((a, m) => a + m.filter(x => !x).length, 0), mWeak = minis.filter(m => m.filter(x => !x).length >= 2).length;
+    const minis = [(st.miniRes || {}).vol, (st.miniRes || {}).dur].filter(a => a && a.length), mMiss = minis.reduce((a, m) => a + m.filter(x => !x).length, 0), mWeak = minis.filter(m => miniWord(m) === 0).length, mTop = minis.every(m => miniWord(m) === 2);
     const misses = counted.reduce((a, i) => a + gameErr(Gs[i]), 0) + mMiss, weak = counted.filter(i => w[i] === 0);
-    let level = misses <= 1 ? 2 : weak.length + mWeak <= 1 ? 1 : 0; const raised = level === 0 && vok, raisedMel = level === 0 && !vok && w[3] === 2; if(raised || raisedMel) level = 1;
+    let level = mTop && counted.every(i => w[i] === 2) ? 2 : weak.length + mWeak <= 1 ? 1 : 0; const raised = level === 0 && vok, raisedMel = level === 0 && !vok && w[3] === 2; if(raised || raisedMel) level = 1;
     const heard = R.ud.qs.filter(q => q.res === 1 && q.dir !== 'same').map(q => q.d), fine = heard.length ? Math.min(...heard) : null;
     return {level, w, counted, weak, vok, raised, raisedMel, misses, kid: !!R.kid, checked: counted.some(i => Gs[i].total > 3), fine}; }
   function finish(){ const R = st.run; R.done = true; stopMic(); st.mic = st.mic === 'on' ? 'off' : st.mic;
@@ -1806,7 +1823,7 @@ const STR = {
   const FILL = {2: 1, 1: .66, 0: .33};
   const countedOf = rec => rec.counted || [0, 1, 3, 4].filter(i => rec.w[i] !== null);
   function fillsOf(rec){ const c = countedOf(rec), m = rec.m || [null, null]; return [...m.map(x => x === null || x === undefined ? 0 : FILL[x]), ...rec.w.map((x, i) => x === null ? 0 : c.includes(i) || x >= 1 ? FILL[x] : 0)]; }
-  const miniWord = a => { if(!a || !a.length) return null; const e = a.filter(x => !x).length; return e === 0 ? 2 : e === 1 ? 1 : 0; };
+  const miniWord = a => { if(!a || !a.length) return null; const e = a.filter(x => !x).length; return e <= 1 ? 2 : e === 2 ? 1 : 0; };
   const partD = (i, f) => f > 0 ? sectorD(i * DA - DA / 2, i * DA + DA / 2, 56, 56 + 76 * f) : '';
   // the moment: the parts fill one by one, each with a note a step higher; then the ball comes into the middle, with a chord and a few sparks
   function resultShow(rec){ const F = fillsOf(rec), parts = [...$('resCir').querySelectorAll('.fillp')], ball = $('resBall'), t0 = audio() + .25; [...$('resRows').querySelectorAll('.f')].forEach((el, i) => later(() => { el.style.width = Math.round(F[i] * 100) + '%'; }, 250 + i * 550));
@@ -1824,8 +1841,8 @@ const STR = {
     const move = animate && !FX.calm(), F = fillsOf(rec), head1 = LV[lv].replace(/\.$/, '');
     $('resTag').textContent = st.viewingLast ? STR.res.saved : kid ? STR.res.kidTag : STR.res.tag; $('resH').textContent = head1; $('resH').classList.toggle('long', head1.length > 36);
     $('resCir').innerHTML = fiveSvg(move ? F.map(() => 0) : F, F, 'resBall'); if(move) $('resBall').classList.add('up');
-    { const NM = ['Tare sau încet', 'Lung sau scurt', ...STR.games], W7 = [...(rec.m || [null, null]), ...w];
-      $('resRows').innerHTML = F.map((f, i) => `<div class="rr${W7[i] === 0 ? ' lo' : ''}"><i class="f" style="width:${move ? 0 : Math.round(f * 100)}%"></i><span>${NM[i]}</span><em>${W7[i] === null || W7[i] === undefined ? STR.words.skip : STR.words[W7[i]]}</em></div>`).join(''); }
+    { const NM = ['Tare sau încet', 'Lung sau scurt', ...STR.games], W7 = [...(rec.m || [null, null]), ...w], out = i => i >= 2 && W7[i] === 0 && !counted.includes(i - 2); // it did not count, so it is not shown as „De exersat”
+      $('resRows').innerHTML = F.map((f, i) => `<div class="rr${W7[i] === 0 && !out(i) ? ' lo' : ''}"><i class="f" style="width:${move ? 0 : Math.round(f * 100)}%"></i><span>${NM[i]}</span><em>${W7[i] === null || W7[i] === undefined ? STR.words.skip : out(i) ? STR.words.out : STR.words[W7[i]]}</em></div>`).join(''); }
     // the explanation: one thing in bold, then one line
     const names = weak.map(i => V.names[i]), clean = w.every(x => x === null || x === 2) && (rec.m || []).every(x => x === null || x === undefined || x === 2), listed = list([...(rec.m || []).map((x, i) => x === null || x === undefined ? null : STR.res.miniNames[i]), ...counted.map(i => STR.res.basisNames[i])].filter(Boolean));
     const tipFor = weak.length ? weak[0] : voiceWeak ? 2 : -1, tip = lv === 2 && !voiceWeak ? V.tipTop : tipFor >= 0 ? V.tips[tipFor] : V.tipTop;
@@ -1844,8 +1861,8 @@ const STR = {
     // a real link only on the Fermata site, where the other apps live next to this one
     if(ON_SITE){ L.href = STR.res.files[app]; L.textContent = line; L.className = 'lnk go'; } else { L.removeAttribute('href'); L.textContent = line; L.className = 'lnk plain'; }
     const mSay = (rec.m || []).map((x, i) => x === null || x === undefined ? '' : `${['Tare sau încet', 'Lung sau scurt'][i]}, ${STR.words[x]}. `).join('');
-    $('resCir').setAttribute('aria-label', mSay + STR.games.map((g, i) => `${g}, ${w[i] === null ? STR.words.skip : STR.words[w[i]]}.`).join(' '));
-    say(head1 + '. ' + mSay + STR.games.map((g, i) => `${g}, ${w[i] === null ? STR.words.skip : STR.words[w[i]]}.`).join(' ') + ' ' + lead + ' ' + rest + (lv !== 1 || !weak.length || rec.raised || rec.raisedMel ? ' ' + tip : '') + ' ' + line + '.');
+    $('resCir').setAttribute('aria-label', mSay + STR.games.map((g, i) => `${g}, ${w[i] === null ? STR.words.skip : w[i] === 0 && !counted.includes(i) ? STR.words.out : STR.words[w[i]]}.`).join(' '));
+    say(head1 + '. ' + mSay + STR.games.map((g, i) => `${g}, ${w[i] === null ? STR.words.skip : w[i] === 0 && !counted.includes(i) ? STR.words.out : STR.words[w[i]]}.`).join(' ') + ' ' + lead + ' ' + rest + (lv !== 1 || !weak.length || rec.raised || rec.raisedMel ? ' ' + tip : '') + ' ' + line + '.');
     if(move) later(() => resultShow(rec), 450); }
   // back to the first screen without deleting anything: to hand the phone to the child, or to leave (the list of 8 dec)
   $('home').textContent = STR.res.home; $('home').onclick = () => { if(ETAPA){ location.hash = ''; location.reload(); return; } st.viewingLast = false; renderStart(); show('scStart'); };
