@@ -1023,9 +1023,9 @@ const STR = {
   let noiseBuf = null;
   function clap(t, vol = .8){ if(!noiseBuf){ noiseBuf = ctx.createBuffer(1, Math.round(ctx.sampleRate * .06), ctx.sampleRate); const d = noiseBuf.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 5); }
     const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 1.1;
-    n.connect(f); f.connect(g); g.connect(master); g.gain.value = vol * 1.6; n.start(t);
+    n.connect(f); f.connect(g); g.connect(master); g.gain.value = vol * 1.1; n.start(t); // Relu (8 dec): a little softer, to sit with the piano, now that the rest is softer too
     const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(1050, t); o.connect(og); og.connect(master);
-    og.gain.setValueAtTime(vol * .45, t); og.gain.exponentialRampToValueAtTime(.001, t + .06); o.start(t); o.stop(t + .07);
+    og.gain.setValueAtTime(vol * .3, t); og.gain.exponentialRampToValueAtTime(.001, t + .06); o.start(t); o.stop(t + .07);
     active.push({g, src: n}, {g: og, src: o}); soundEnd = Math.max(soundEnd, t + .08); }
   function stopAll(){ ciClear(); clearTimers('play'); if(!ctx) return; const now = ctx.currentTime;
     active.forEach(({g, src}) => { try{ g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(Math.max(g.gain.value, .0001), now); g.gain.exponentialRampToValueAtTime(.0001, now + .05); src.stop(now + .07); }catch(e){} });
@@ -1054,8 +1054,10 @@ const STR = {
   async function startMic(){ try{ if(navigator.audioSession) navigator.audioSession.type = 'play-and-record'; }catch(e){}
     audio();
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'none';
+    // no automatic gain (Relu, 8 dec): on the iPhone it turns on the phone's voice processing, which squeezes what the app plays
+    // and, after every clap, turns the microphone down, so the next clap is heard later or not at all
     try{
-      const s = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: true}});
+      const s = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
       stream = s; micSrc = ctx.createMediaStreamSource(s); analyser = ctx.createAnalyser(); analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0;
       micSrc.connect(analyser); const mute = ctx.createGain(); mute.gain.value = 0; analyser.connect(mute); mute.connect(ctx.destination); buf = new Float32Array(analyser.fftSize); if(ctx.state === 'suspended') await ctx.resume();
       micRunning = true; lastRead = ctx.currentTime; requestAnimationFrame(micLoop); return 'on';
@@ -1102,7 +1104,7 @@ const STR = {
     for(let s = start; s + B <= buf.length; s += B){ let e = 0; for(let i = s; i < s + B; i++) e += buf[i] * buf[i]; e = Math.sqrt(e / B);
       const t = now - (buf.length - (s + B)) / rate, before = onset.prev.length ? Math.max(...onset.prev) : 0;
       const thr = Math.max(.02, onset.floor * 6);
-      if(e > thr && e > 2.5 * before && t - onset.last > .11){ out.push(t - B / rate); onset.last = t; }
+      if(e > thr && e > 2.5 * before && t - onset.last > .11){ out.push({t: t - B / rate, e}); onset.last = t; }
       onset.prev.push(e); if(onset.prev.length > 10) onset.prev.shift(); // ~27 ms of history
       if(e < thr) onset.floor = onset.floor * .995 + e * .005; // the floor follows the room, slowly
     }
@@ -1118,7 +1120,7 @@ const STR = {
     const now = ctx.currentTime;
     if(now !== lastRead){ analyser.getFloatTimeDomainData(buf);
       if(listen && now >= listen.from){ let e = 0; for(let i = buf.length - 1024; i < buf.length; i++) e += buf[i] * buf[i]; meter(listen.kind + 'Meter', Math.min(1, Math.sqrt(e / 1024) * 9)); }
-      if(listen && listen.kind === 'rh' && now >= listen.from){ const c = claps(now); c.forEach(t => addClap(t, 'mic')); } else if(listen && listen.kind === 'rh') claps(now);
+      if(listen && listen.kind === 'rh' && now >= listen.from){ const c = claps(now); c.forEach(x => addClap(x.t, 'mic', x.e)); } else if(listen && listen.kind === 'rh') claps(now);
       lastRead = now; lastPerf = performance.now(); }
     const pnow = performance.now(), vnow = now + (pnow - lastPerf) / 1000;
     if(listen && (listen.kind === 'sing' || listen.kind === 'mel') && pnow - lastPitch >= 25 && vnow >= listen.from){ lastPitch = pnow;
@@ -1729,19 +1731,21 @@ const STR = {
     if(!(st.mic === 'on' && micRunning)) rhTimer(); }
   // without a microphone the loop above does not run: a small timer does the same checks
   function rhTimer(){ if(!listen || listen.kind !== 'rh') return; listen.tick(ctx.currentTime); later(rhTimer, 100, 'play'); }
-  function addClap(t, how){ const L = listen; if(!L || L.kind !== 'rh') return;
+  function addClap(t, how, e){ const L = listen; if(!L || L.kind !== 'rh') return;
     if(how !== 'mic' && !L.touch){ L.touch = true; L.taps = L.taps.filter(x => L.byTouch && L.byTouch.has(x)); }
     if(how === 'mic' && L.touch) return;
-    if(L.taps.some(x => Math.abs(x - t) < .15)) return; if(how !== 'mic') (L.byTouch = L.byTouch || new Set()).add(t);
+    if(L.taps.some(x => Math.abs(x - t) < .15)) return; if(how !== 'mic') (L.byTouch = L.byTouch || new Set()).add(t); else (L.en = L.en || new Map()).set(t, e || 0);
     L.taps.push(t); L.taps.sort((a, b) => a - b); const pd = $('pad'); pd.classList.add('flash'); setTimeout(() => pd.classList.remove('flash'), 90); drawTaps(L); }
   // the finger on the pad sounds like the rhythm it copies: a piano key that rings while the finger stays down and stops when it lifts;
   // a firmer touch (where the phone can tell) is louder
   let held = null;
   function touchVel(e){ const p = e.pressure; if(e.pointerType === 'touch' && p > 0 && p !== .5 && p !== 1) return .3 + .7 * p;
     const w = Math.max(e.width || 0, e.height || 0); if(e.pointerType === 'touch' && w > 2) return Math.max(.35, Math.min(1, w / 45)); return .75; }
-  function pressOn(vel){ if(!ctx) return; pressOff(); const have = Object.keys(buffers).map(Number), t = ctx.currentTime; if(!have.length){ clap(t, vel); return; }
-    const s0 = have.reduce((a, b) => Math.abs(b - RH_NOTE) < Math.abs(a - RH_NOTE) ? b : a), src = ctx.createBufferSource(), g = ctx.createGain();
-    src.buffer = buffers[s0]; src.playbackRate.value = Math.pow(2, (RH_NOTE - s0) / 12) * st.a4 / 440; src.connect(g); g.connect(master); g.gain.setValueAtTime(vel, t); src.start(t); held = {src, g}; }
+  // Relu (8 dec): the tap did not feel exact. His recordings start with about 0.1 s of silence before the note; the pad played it from the very start,
+  // so the sound came a tenth of a second after the finger. Now it starts where the note starts, at the same loudness as every other note.
+  function pressOn(vel){ if(!ctx) return; pressOff(); const have = Object.keys(buffers).filter(k => !k.includes('@')).map(Number), t = ctx.currentTime; if(!have.length){ clap(t, vel); return; }
+    const s0 = have.reduce((a, b) => Math.abs(b - RH_NOTE) < Math.abs(a - RH_NOTE) ? b : a), B = buffers[s0], src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = B; src.playbackRate.value = Math.pow(2, (RH_NOTE - s0) / 12) * st.a4 / 440; src.connect(g); g.connect(master); g.gain.setValueAtTime(vel * .9 * (B.gain || 1), t); src.start(t, B.off || 0); held = {src, g}; }
   function pressOff(){ if(!held || !ctx) return; const t = ctx.currentTime, h = held; held = null;
     h.g.gain.cancelScheduledValues(t); h.g.gain.setValueAtTime(h.g.gain.value, t); h.g.gain.exponentialRampToValueAtTime(.0001, t + .12); h.src.stop(t + .15); }
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('pad').addEventListener(ev, pressOff));
@@ -1793,6 +1797,10 @@ const STR = {
     if(!L.taps.length){ q.none = (q.none || 0) + 1; fb('rh', 'N-am auzit nicio bătaie', 'Bate mai tare sau atinge placa.'); say(STR.rh.none);
       if(q.none >= 2){ $('rhNext').textContent = STR.next; $('rhNext').hidden = false; guard(); } later(() => armRh(), 600, 'play'); return; }
     padState('done'); $('rhListen').hidden = true;
+    // Relu (8 dec): „4 din 4 la locul lor, ai bătut o dată în plus”, and he had not. A clap echoes off the walls and the table, and the
+    // microphone can take the echo for one more clap. A real clap is about as loud as the others; an echo is much softer.
+    // So, with the microphone, a sound under a third of the usual clap is left out.
+    if(L.en && !L.touch && L.taps.length >= 3){ const es = L.taps.map(t => L.en.get(t) || 0), md = median(es); L.taps = L.taps.filter((t, i) => es[i] >= md / 3); }
     const r = judgeRh(q.g, L.taps); q.done = true; q.res = r.pts; q.r = r; const before = G.total; recount(G); const verify = G.total > before ? ' ' + STR.verify : ''; head('rh'); drawRh(q, r);
     const kind = i => r.marks[i] ? null : r.dev[i] === null || r.dev[i] === undefined ? 'miss' : Math.abs(r.dev[i]) < .05 ? null : r.dev[i] < 0 ? 'early' : 'late';
     const bad = r.marks.map((x, i) => kind(i)).map((k, i) => k && {k, i}).filter(Boolean), nOf = k => bad.filter(b => b.k === k).length;
