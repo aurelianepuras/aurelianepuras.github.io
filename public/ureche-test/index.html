@@ -560,6 +560,105 @@ body.win .cap,body.win .key,body.win .dbg{opacity:1}
 .probe{box-shadow:inset 0 0 0 2px var(--accent)}
 .plates .sec.dim{opacity:.6}
 #resRows .legend{margin:6px 2px 0;font:400 15px/1.35 var(--body);color:var(--muted)}
+
+/* ================= Telefoanele mari (propunerile designerului, 8 dec 2026) =================
+   Același Afiș. Ce e mai jos se pune peste tot ce e deasupra. Sub 780 px înălțime se schimbă doar bara, placa de sunet,
+   colțurile, setările, butonul plin de la scor și chenarul albastru de pe titlu; mărimile cresc numai pe telefoanele înalte. */
+
+/* 1. pe telefoanele cu decupaj sus și bară jos, spațiul pus de aplicație se adaugă peste cel al telefonului și împinge butonul sub bara de jos.
+   Acum aplicația ține doar cât îi trebuie peste marginea telefonului, iar pe telefoanele fără decupaj rămâne cum era */
+.app{padding-top:max(24px,calc(env(safe-area-inset-top) + 6px));padding-bottom:max(32px,calc(env(safe-area-inset-bottom) + 10px))}
+@media (max-height:720px){.app{padding-top:max(12px,calc(env(safe-area-inset-top) + 6px));padding-bottom:max(20px,calc(env(safe-area-inset-bottom) + 10px))}}
+
+/* exemplul de la Câte note are cel mai mult text: spațiile dintre bucăți se strâng puțin, ca butonul să rămână deasupra barei telefonului */
+#scEx .q{margin-top:6px}
+#scEx .exp{margin-top:10px}
+#scEx .exp > .listen{margin-top:10px}
+#scEx .plates{margin-top:10px;gap:8px}
+
+/* 3. bara de progres nu mai arată a linie: șina abia se vede, partea făcută e turcoaz, groasă și rotunjită */
+.bar{height:4px;border-radius:2px;background:var(--tone);margin-top:6px}
+.bar i{background:var(--accent);border-radius:2px}
+
+/* 4. placa „Verificăm sunetul” fără chenar: se vede că e buton prin tentă, nu prin linie */
+.probe{box-shadow:none;background:color-mix(in srgb,var(--accent) 13%,var(--tone))}
+.probe:active{background:color-mix(in srgb,var(--accent) 22%,var(--tone))}
+.probe .stairs i{background:color-mix(in srgb,var(--accent) 32%,var(--tone))}
+.probe .stairs i.lit{background:var(--accent)}
+
+/* 7. aceleași colțuri peste tot (plăci și butoane 16, rânduri 12, foaia de setări 24) și setările fără negru */
+.btn,#scRes .lnk.go{border-radius:16px}
+.rr{border-radius:12px}
+.sheet{border-radius:24px 24px 0 0;padding-top:28px}
+.seg,.stepper{border-radius:14px}
+.seg button,.stepper button{border-radius:10px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.lastres{border-radius:14px}
+.done{border-radius:16px;background:var(--accent);color:var(--on-accent)}
+
+/* 8. titlul care primește focusul pentru cititorul de ecran nu mai primește chenarul albastru al browserului */
+.q:focus{outline:none}
+
+/* 5. scorul: un singur buton plin, „Încă o dată”; „Înapoi la început” rămâne alături, pe placă */
+#scRes:not(:has(.lnk.go)) #again{background:var(--accent);color:var(--on-accent)}
+
+/* ---- de aici, numai pe telefoanele înalte (iPhone 15/16 și mai mari) ---- */
+@media (min-height:780px){
+  /* 2. ecranele făcute doar din vorbe sunt afișe adevărate: titlul mare umple ecranul */
+  #scGo .q.t,#scMic .q.t{font-size:76px;line-height:.98}
+  #scGo .tx,#scMic .tx{font-size:21px;line-height:1.4}
+  #scGo .tx .sm{font-size:18px;margin-top:14px}
+  .games{gap:12px 14px;margin-top:24px}
+  .games li{font-size:18px}
+  .games li::before{font-size:19px}
+  .calm{padding:24px;border-radius:18px}
+  .calm p{font-size:20px}
+  .calm p span{font-size:18px}
+  /* 6. cântă și melodia: valul are loc să respire, butonul de cântat e ținta mare a degetului */
+  .val{flex:0 1 320px;min-height:150px}
+  #singMic,#melMic{height:84px;border-radius:18px;font-size:28px}
+  .foot:has(#singMic:not([hidden])),.foot:has(#melMic:not([hidden])){height:84px}
+  /* ritmul: scrisul de pe tobă mai mare */
+  .pad .w{font-size:50px}
+  .pad .s{font-size:18px}
+  .cap{font-size:18px}
+}
+/* 1. Pro Max (932) are cu 80 de puncte mai mult: aici cresc și întrebarea, plăcile, butoanele și rândurile scorului */
+@media (min-height:900px) and (min-width:420px){
+  .q{font-size:50px;line-height:1.06}
+  .vd{font-size:66px}
+  .tx{font-size:21px}
+  .plates{gap:12px}
+  .plates .sec{height:80px;border-radius:18px}
+  .plates .lbd{font-size:36px}
+  .btn{height:62px;font-size:24px}
+  .foot{height:62px}
+  .count{bottom:76px;height:264px}
+  #scGo .q.t,#scMic .q.t{font-size:84px}
+  #scStart .q.t{font-size:86px}
+  .probe{min-height:108px;padding:20px 22px}
+  .probe .w{font-size:29px}
+  .low .help{font-size:18px}
+  .rr{height:42px}
+  .res{gap:7px}
+}
+
+/* telefoanele mici (667 și mai jos): învățarea, exemplul de la Câte note și scorul încap fără derulare. Pe cele mari nu se schimbă nimic */
+@media (max-height:700px){
+  #scLearn .q.t{font-size:40px}
+  #scLearn .tx{font-size:17px;line-height:1.35}
+  #scLearn .plates .sec{height:56px}
+  #scEx .plates .sec{height:54px}
+  #scEx .tx{font-size:17px;line-height:1.35}
+  #scRes .q.t{font-size:44px}
+  #scRes .res{gap:4px;margin-top:8px}
+  #scRes .rr{height:30px}
+  #scRes .rr span{font-size:15px}
+  #scRes .rr em{font-size:14px}
+  #resRows .legend{font-size:14px;margin-top:4px}
+  #scRes .tx{font-size:17px;line-height:1.35}
+  #scRes .exp{margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -749,7 +848,7 @@ const STR = {
     check: 'Verifică sunetul, atinge treptele', checkHelp: 'Dacă nu se aude nimic, sunetul e oprit. Scoate telefonul din modul silențios.' },
   games: ['Sus sau jos', 'Câte note auzi', 'Cântă ce auzi', 'Ține minte melodia', 'Bate ritmul'],
   tag: (g, i, n) => `Jocul ${g} · Test`, prac: g => `Jocul ${g} · Exersare`, ok: 'Corect', no: 'De data asta nu',
-  go: { h: 'Acum începe testul', n: 'întrebări', sub: 'De acum se punctează. Dacă greșești una, mai primești două, ca să nu decidă norocul.', btn: 'Începem testul', after: 'Mai departe' },
+  go: { h: 'Acum începe testul', n: 'întrebări', sub: 'De acum se punctează. Sunt trei întrebări.', btn: 'Începem testul', after: 'Mai departe' },
   pracIntro: { sing: 'Întâi o probă. Cântă sunetul pe care îl auzi.', mel: 'Întâi o probă, trei sunete care urcă.', melSong: 'trei sunete care urcă', rh: 'Întâi o probă, patru bătăi egale.'},
   verify: 'Mai ascultăm două, ca să fim siguri.',
   next: 'Mai departe', listen: 'Ascultă', listenAgain: 'Ascultă din nou',
@@ -804,7 +903,7 @@ const STR = {
     kids: 'Pentru lecții de muzică, contează mai ales sus-jos și ritmul.',
     kidLevels: ['La vârsta asta urechea abia se formează.', 'Copilul are ureche muzicală.', 'Copilul are ureche muzicală foarte bună.'],
     counted: list => `Au contat ${list}.`, kidTag: 'Testul copilului, azi',
-    legend: 'Foarte bine înseamnă cel mult o greșeală, Bine două, De exersat mai multe.', kidNote: 'Testul nu ține locul probei de la o școală de muzică, e un prim pas.' },
+    legend: 'Foarte bine înseamnă fără greșeală, Bine o greșeală, De exersat mai multe.', kidNote: 'Testul nu ține locul probei de la o școală de muzică, e un prim pas.' },
   verdict: {
     top: ['Urechea ta e foarte bună.', 'Ai răspuns bine aproape la tot.', 'Ai răspuns bine aproape la tot, inclusiv la verificări.', 'Ai răspuns bine la tot.'],
     raised: ['Vocea ta nimerește sunetele, deci urechea aude.'],
@@ -980,8 +1079,10 @@ const STR = {
     {s: 'Sur le pont d’Avignon', lv: 2, f: [0, 0, 0, 2, 2, 2, 4, 5], r: [.5, .5, 1, .5, .5, 1, .5, .5]}];
   const groupsOf = notes => { const g = []; notes.forEach((m, i) => g.push(i && m === notes[i - 1] ? g[i - 1] : (i ? g[i - 1] + 1 : 0))); return g; };
   const fold = notes => notes.filter((m, i) => !i || m !== notes[i - 1]);
+  // Relu (8 dec): a new try of the test must never look like the last one. What was heard last time comes only when nothing else is left.
+  const prevRun = store.get('prevRun', {mel: [], rh: []}), avoidPrev = (list, key, prev) => { const f = list.filter(x => !prev.includes(key(x))); return f.length ? f : list; };
   function genMel(k, used){ const lv = k < 3 ? k : k - 2; // used: the fragments already heard in this run
-    const all = SONGS.filter(x => x.lv === lv && !used.includes(x));
+    const all = avoidPrev(SONGS.filter(x => x.lv === lv && !used.includes(x)), x => x.s + x.lv, prevRun.mel || []);
     const fresh = all.filter(x => !used.some(u => u.s === x.s)), last = used[used.length - 1];
     let c = fresh.length ? fresh : all.filter(x => !last || x.s !== last.s); if(!c.length) c = all.length ? all : SONGS.filter(x => x.lv === lv);
     const song = pick(c), f = song.f, lo = Math.min(...f), hi = Math.max(...f);
@@ -999,7 +1100,7 @@ const STR = {
     ssls: {g: [1, 1, 2, 1], l: 'scurt, scurt, lung, scurt'}, lsss: {g: [2, 1, 1, 1], l: 'lung, scurt, scurt, scurt'},
     llss: {g: [2, 2, 1, 1], l: 'lung, lung, scurt, scurt'}, lssls: {g: [2, 1, 1, 2, 1], l: 'lung, scurt, scurt, lung, scurt'}, e3q2: {g: [1, 1, 1, .5, .5], l: 'trei egale, două repezi'}};
   const RH_POOLS = [['eq4', 'lss', 'sls'], ['lss', 'sls', 'ssls', 'lsss'], ['llss', 'lssls', 'e3q2']];
-  function genRh(k, used){ const lv = k < 3 ? k : k - 2; let p = RH_POOLS[lv].filter(x => !used.includes(x));
+  function genRh(k, used){ const lv = k < 3 ? k : k - 2; let p = avoidPrev(RH_POOLS[lv].filter(x => !used.includes(x)), x => x, prevRun.rh || []);
     if(!p.length) p = Object.keys(RH).filter(x => !used.includes(x)); if(!p.length) p = RH_POOLS[lv]; const id = pick(p); return {id, ...RH[id]}; }
   const BEAT = .46; // a short beat, in seconds
   const RH_NOTE = 72; // Do5: the rhythm's note, and the note of the pad
@@ -1188,7 +1289,7 @@ const STR = {
   const real = G => G.qs.filter(q => !q.bonus && !q.practice); // the bonus and the practice questions are never counted
   const settled = G => real(G).filter(q => typeof q.res === 'number');
   const gameErr = G => settled(G).reduce((a, q) => a + 1 - q.res, 0);
-  function recount(G){ G.total = settled(G).some(q => q.res < 1) ? 5 : 3; }
+  function recount(G){ G.total = 3; } // Relu (8 dec): three questions in every game, no checking questions after a miss, the test must not drag on
   const SCREENS = ['scStart', 'scLearn', 'scGo', 'scEx', 'scUd', 'scCnt', 'scMic', 'scSing', 'scMel', 'scRh', 'scRes'];
   function fxOff(){ document.body.classList.remove('win'); const fx = $('fx'); if(!fx) return; [...fx.children].forEach(p => { if(p.dataset.off) return; p.dataset.off = 1; try { p.animate([{opacity: 0}], {duration: 220, fill: 'forwards'}); } catch(e){} setTimeout(() => p.remove(), 260); }); }
   function show(id){ if(st.screen !== id){ stopAll(); abortListen(); clearTimers(); fxOff(); } st.screen = id; SCREENS.forEach(s => $(s).classList.toggle('on', s === id)); scrollTo(0, 0);
@@ -1327,8 +1428,8 @@ const STR = {
   // at the same moment for every pair, so the screen does not tell the length either.
   function miniGen(kind){ const vol = kind === 'vol', LOW = vol ? [.1, .2] : [.5, .5], HIGH = vol ? [1, .8] : [2, 1.5], SAME = vol ? [.2, .3, .6, .8, 1] : [.5, 1.5, 2];
     const mk = (lvl, dir) => { const m = vol ? 55 + rnd(22) : LS_LO + rnd(LS_HI - LS_LO + 1); if(dir === 'same'){ const v = pick(SAME); return {m, a: v, b: v, dir}; } const i = lvl ? 1 : 0, lo = LOW[i], hi = HIGH[i]; return dir === 'up' ? {m, a: lo, b: hi, dir} : {m, a: hi, b: lo, dir}; };
-    let d; do { d = [0, 1, 2, 3].map(() => rnd(4) ? (rnd(2) ? 'up' : 'down') : 'same'); } while(d.filter(x => x === 'same').length > 2 || new Set(d).size < 2);
-    const lv = shuffle([0, 0, 1, 2]); return [{...mk(0, rnd(2) ? 'up' : 'down'), practice: true}, ...d.map((dir, i) => mk(lv[i], dir))]; }
+    let d; do { d = [0, 1, 2].map(() => rnd(3) ? (rnd(2) ? 'up' : 'down') : 'same'); } while(d.filter(x => x === 'same').length > 1 || new Set(d).size < 2);
+    const lv = shuffle([0, 1, rnd(2)]); return [{...mk(0, rnd(2) ? 'up' : 'down'), practice: true}, ...d.map((dir, i) => mk(lv[i], dir))]; }
   function miniStart(kind, then){ const M = MINI[kind]; st.mini = {kind, then, i: 0, qs: miniGen(kind), ans: null}; show('scGo'); $('goCir').classList.remove('dial');
     $('goCir').innerHTML = goRing(7) + txt(CX, CY + 32, String(M.n), 'lbx') + txt(CX, CY + 64, 'din 7');
     $('goTag').textContent = `Jocul ${M.n} din 7`; $('goH').textContent = M.h; $('goSub').innerHTML = M.intro; $('goBtn').textContent = 'Încercăm';
@@ -1338,7 +1439,7 @@ const STR = {
     if(S.ans === null){ $('udKeys').classList.add('wait'); later(() => $('udKeys').classList.remove('wait'), (t + gap - ctx.currentTime) * 1000 + (vol ? 150 : 2100), 'play'); }
     later(() => listenText('udListen', STR.listenAgain), (t - ctx.currentTime) * 1000, 'play'); }
   function miniQ(){ clearTimers('screen'); clearTimers('play'); fxOff(); const S = st.mini, M = MINI[S.kind], q = S.qs[S.i]; S.ans = null; unmark(udB); miniLabels(S.kind); show('scUd');
-    $('udTag').textContent = q.practice ? `Jocul ${M.n} · Încearcă tu` : `Jocul ${M.n} · Test · ${S.i} din ${S.qs.length - 1}`; $('udTag').classList.toggle('prac', !!q.practice); $('udQ').innerHTML = M.q; $('udDots').innerHTML = '';
+    $('udTag').textContent = q.practice ? `Jocul ${M.n} · Încearcă tu` : `Jocul ${M.n} · Test`; $('udTag').classList.toggle('prac', !!q.practice); $('udQ').innerHTML = M.q; $('udDots').innerHTML = '';
     listenText('udListen', STR.listen); $('udKeys').classList.remove('wait', 'go'); $('udNext').className = 'btn'; udB.forEach(b => secState(b)); fb('ud', '', q.practice ? 'O încercare, fără puncte. Ascultă, apoi atinge răspunsul.' : STR.ud.hint);
     $('udNext').hidden = true; $('udListen').hidden = false; guard();
     if(S.i === 1 && !S.counted){ S.counted = true; later(() => countIn('udListen', miniPlay, UD_B), 200, 'play'); } else later(miniPlay, 200, 'play'); }
@@ -1347,8 +1448,8 @@ const STR = {
     udB.forEach(b => secState(b, b === good ? 'ok off' : b === chosen ? 'no off' : 'dim off'));
     const vd = q.ok ? STR.ud.bravo : M.wasH[k], tx = q.ok ? STR.ud.right + ' ' + M.was[k] : `Tu ai ales ${M.pick[val]}. Ascultă-le din nou.`; fb('ud', vd, tx); say(vd + '. ' + tx.replace(/<[^>]+>/g, '')); marks(udB, chosen, good); FX.play($('udVd'), 'fx-pop');
     $('udNext').hidden = false; guard(); if(q.ok){ $('udListen').hidden = true; $('udVd').className = 'vd ok'; bravo(good, 'ud'); } }
-  function miniGo(){ const M = MINI[st.mini.kind]; fxOff(); show('scGo'); $('goCir').classList.remove('dial'); $('goCir').innerHTML = goRing(4) + txt(CX, CY + 32, '4', 'lbx') + txt(CX, CY + 64, STR.go.n);
-    $('goTag').textContent = `Jocul ${M.n} · Test`; $('goH').textContent = STR.go.h; $('goSub').textContent = 'De acum se punctează. Sunt patru întrebări.'; $('goBtn').textContent = STR.go.btn;
+  function miniGo(){ const M = MINI[st.mini.kind]; fxOff(); show('scGo'); $('goCir').classList.remove('dial'); $('goCir').innerHTML = goRing(3) + txt(CX, CY + 32, '3', 'lbx') + txt(CX, CY + 64, STR.go.n);
+    $('goTag').textContent = `Jocul ${M.n} · Test`; $('goH').textContent = STR.go.h; $('goSub').textContent = STR.go.sub; $('goBtn').textContent = STR.go.btn;
     $('goBtn').onclick = () => { if(!guarded()) miniQ(); }; say(STR.go.h + '. ' + $('goSub').textContent); guard(); $('goBtn').focus({preventScroll: true}); }
   function miniNext(){ const S = st.mini; S.i++; if(S.i === 1){ miniGo(); return; } if(S.i < S.qs.length){ miniQ(); return; }
     st.miniRes = st.miniRes || {}; st.miniRes[S.kind] = S.qs.slice(1).map(q => q.ok ? 1 : 0); st.mini = null; unmark(udB); miniLabels(null); $('udTag').classList.remove('prac'); $('udQ').innerHTML = STR.ud.q; fxOff(); stopAll(); S.then(); }
@@ -1363,7 +1464,8 @@ const STR = {
       const same = UD_MID(), s2 = UD_MID(), R = (a, b) => a + rnd(b - a + 1);
       const demos = shuffle([{t: 'demo', ...mk(R(6, 12), 'up')}, {t: 'demo', ...mk(R(4, 12), 'down')}, {t: 'demo', ...mk(R(2, 5), d3)}]); demos.splice(1 + rnd(3), 0, {t: 'demo', a: same, b: same, dir: 'same'});
       return shuffle([{t: 'try', ...mk(R(4, 12), t1)}, rnd(3) ? {t: 'try', ...mk(R(2, 8), t2)} : {t: 'try', a: s2, b: s2, dir: 'same'}]); } // „La fel” is tried too, before the test
-    const lo = 60 + rnd(2); return [{t: 'demo3', notes: st.run.kid ? [[64], [60, 69]] : [[64], [60, 69], [lo, lo + 4, lo + 7]]}, {t: 'try', n: 2, notes: [62, 72 - rnd(2)]}]; }
+    const lo = 60 + rnd(3), one = 62 + rnd(6), two = 60 + rnd(3), tl = 60 + rnd(3); // new notes every time (Relu, 8 dec)
+    return [{t: 'demo3', notes: st.run.kid ? [[one], [two, two + 9]] : [[one], [two, two + 9], [lo, lo + 4, lo + 7]]}, {t: 'try', n: 2, notes: [tl, tl + 10 - rnd(2)]}]; }
   function startEx(kind){ st.ex = {kind, steps: exSteps(kind), i: 0, ans: null}; show('scEx'); $('exKeys').innerHTML = kind === 'ud' ? udAns() : cntAns(st.run.kid); exStep(); }
   function exStep(){ const E = st.ex, s = E.steps[E.i], ud = E.kind === 'ud', tr = s.t === 'try'; stopAll(); fxOff(); E.ans = null;
     const demos = E.steps.filter(x => x.t === 'demo').length;
@@ -1407,7 +1509,8 @@ const STR = {
     later(() => listenText('udListen', STR.listenAgain), (t - ctx.currentTime) * 1000, 'play'); }
 
   function nextUd(){ clearTimers('screen'); fxOff(); unmark(udB); const G = st.run.ud, n = real(G).length; let q;
-    if(n >= G.total){ if(G.bonusDone || st.run.kid || G.total > 3 || gameErr(G) > 0){ if(endStage(2)) return; startEx('cnt'); return; } G.bonusDone = true; q = genUdBonus(); }
+    if(n >= G.total){ if(true){ // the quarter-tone bonus is gone with the checks (Relu, 8 dec: three questions are enough)
+      if(endStage(2)) return; startEx('cnt'); return; } G.bonusDone = true; q = genUdBonus(); }
     else q = genUd(n, real(G).map(x => x.dir));
     q.ans = null; G.qs.push(q);
     show('scUd'); head('ud'); listenText('udListen', STR.listen); $('udKeys').classList.remove('wait', 'go'); $('udNext').className = 'btn'; udB.forEach(b => secState(b)); fb('ud', '', q.bonus ? STR.ud.bonus : STR.ud.hint);
@@ -1548,7 +1651,7 @@ const STR = {
   const singHelp = q => q.practice ? STR.pracIntro.sing : STR.sing.note;
   function nextSing(){ clearTimers('screen'); fxOff(); $('singNext').className = 'btn'; const G = st.run.sing;
     if(pracDone(G)){ G.go = true; showGo('sing', nextSing); return; }
-    let q; if(pracDue(G)){ G.prac = true; q = {m: 67, practice: true}; }
+    let q; if(pracDue(G)){ G.prac = true; q = {m: pick(SING_POOL), practice: true}; }
     else { if(real(G).length >= G.total){ if(endStage(4)) return; nextMel(); return; } q = genSing(real(G).length, real(G).map(x => x.m)); }
     Object.assign(q, {done: false, ok: false, silent: 0, retried: false}); G.qs.push(q);
     show('scSing'); head('sing'); singIdle(); singCalm(); fb('sing', '', singHelp(q));
@@ -1622,7 +1725,7 @@ const STR = {
   const melHelp = q => q.practice ? STR.pracIntro.mel : q.rec ? STR.mel.first(q.notes.length) : STR.mel.before;
   function nextMel(){ clearTimers('screen'); fxOff(); $('melNext').className = 'btn'; const G = st.run.mel; if(G.skipped){ nextRh(); return; }
     if(pracDone(G)){ G.go = true; showGo('mel', nextMel); return; }
-    let q; if(pracDue(G)){ G.prac = true; q = {song: STR.pracIntro.melSong, frag: null, notes: [65, 67, 69], practice: true}; }
+    let q; if(pracDue(G)){ G.prac = true; const b = 62 + rnd(5); q = {song: STR.pracIntro.melSong, frag: null, notes: [b, b + 2, b + 4], practice: true}; }
     else { if(real(G).length >= G.total){ if(endStage(5)) return; nextRh(); return; } q = genMel(real(G).length, real(G).map(x => x.frag)); }
     Object.assign(q, {done: false, got: 0, silent: 0}); G.qs.push(q);
     show('scMel'); head('mel'); $('contour').innerHTML = ''; ear('mel', 'idle'); $('contour').removeAttribute('aria-label');
@@ -1751,13 +1854,13 @@ const STR = {
   // every beat felt is a dot on the ring, from the top, clockwise
   function drawTaps(L){ waveHit(); }
   // the result on the ring: a beat in its place is a dot in ink; a beat missed is an empty red ring at its place, with a small red dot where the hand fell
-  function drawRh(q, r){ const g = q.g, bad = g.map((_, i) => !r.marks[i] && !(r.dev[i] !== null && r.dev[i] !== undefined && Math.abs(r.dev[i]) < .05)), H = !bad.some(Boolean) ? 128 : bad.some((x, i) => x && bad[i + 1]) ? 176 : 158, W = PW - 32, tot = g.reduce((a, b) => a + b, 0), by = 54, bh = 56, nudge = 22; let x = 16, s = '', low = false;
+  function drawRh(q, r){ const g = q.g, bad = g.map((_, i) => !r.marks[i] && !(r.dev[i] !== null && r.dev[i] !== undefined && Math.abs(r.dev[i]) < .05)), H = (!bad.some(Boolean) ? 128 : bad.some((x, i) => x && bad[i + 1]) ? 176 : 158) + ((r.xpos || []).length ? 26 : 0), W = PW - 32, tot = g.reduce((a, b) => a + b, 0), up = (r.xpos || []).length ? 26 : 0, by = 54 + up, bh = 56, nudge = 22; let x = 16, s = '', low = false;
     g.forEach((d, i) => { const w = d / tot * W - 8, dv = r.dev[i], k = r.marks[i] ? 'ok' : dv === null || dv === undefined ? 'miss' : Math.abs(dv) < .05 ? 'off' : dv < 0 ? 'early' : 'late';
       s += `<rect class="bt ${k === 'ok' ? 'ok' : 'slot'}" x="${f1(x)}" y="${by}" width="${f1(w)}" height="${bh}" rx="10"/>`;
       if(k !== 'miss') s += `<circle class="tap" cx="${f1(Math.max(9, x + 7 + (k === 'early' ? -nudge : k === 'late' ? nudge : 0)))}" cy="${by - 20}" r="7"/>`;
       if(k === 'ok' || k === 'off') low = false; else { s += `<text class="why" x="${f1(Math.max(36, Math.min(PW - 36, x + w / 2)))}" y="${by + bh + (low ? 44 : 26)}" text-anchor="middle">${k === 'early' ? 'devreme' : k === 'late' ? 'târziu' : 'lipsește'}</text>`; low = !low; }
       x += d / tot * W; });
-    (r.xpos || []).forEach(u => { const cx = Math.max(9, Math.min(PW - 9, 16 + u / tot * W + 7)); s += `<circle class="tap plus" cx="${f1(cx)}" cy="${by - 20}" r="7"/><text class="why" x="${f1(Math.max(36, Math.min(PW - 36, cx)))}" y="${by - 36}" text-anchor="middle">în plus</text>`; });
+    (r.xpos || []).forEach(u => { const cx = Math.max(16, Math.min(PW - 16, 16 + u / tot * W + 7)); s += `<circle class="tap plus" cx="${f1(cx)}" cy="${by - 46}" r="7"/><text class="why" x="${f1(cx > PW - 90 ? cx - 14 : cx + 14)}" y="${by - 41}" text-anchor="${cx > PW - 90 ? 'end' : 'start'}">în plus</text>`; });
     $('rhArt').innerHTML = `<div class="pane"><svg viewBox="0 0 ${PW} ${H}" aria-hidden="true">${s}</svg></div>`; $('rhLbl').textContent = STR.rh.pattern(q.l); }
   // listening for claps (microphone) and taps (finger, key, or a VoiceOver double tap) at the same time; two within 150 ms are one clap (a shaking hand)
   function armRh(){ const q = cur(st.run.rh); if(!q || q.done) return; const n = q.g.length, wait = quietIn();
@@ -1860,9 +1963,8 @@ const STR = {
   // =====================================================================
   // ---------- the verdict ----------
   // THE RULE (the same, in words, in SPEC.md):
-  //  • Every game: 3 questions; the first miss (or „aproape”) brings 2 checking questions. A miss counts 1, „aproape” counts 1/2.
-  //  • Word of a game (Relu, 8 dec 2026, after the check of the rules): up to 1 miss → Foarte bine (so a miss with both checks right loses nothing,
-  //    as the screen promises); up to 2 → Bine; more → De exersat. The two first games have 4 fixed questions and the same thresholds.
+  //  • Every game: 3 questions, nothing added after a miss (Relu, 8 dec 2026: the test must not drag on). A miss counts 1, „aproape” counts 1/2.
+  //  • Word of a game: no miss (one „aproape” forgiven) → Foarte bine; one miss → Bine; more → De exersat. The two first games too, with 3 questions.
   //  • The verdict rests on the listening games: Sus sau jos, Câte note, Ține minte melodia, Aplaudă ritmul.
   //    The melody is sung, so it counts only if it has no miss, or if the voice proved it can hit notes at „Cântă ce auzi” (voice OK, below).
   //  • Foarte bună: every game that counts is „Foarte bine” (one miss forgiven in each game, so the level does not get harder when a game is added).
@@ -1870,7 +1972,8 @@ const STR = {
   //  • Antrenament: two or more counted games are „De exersat”.
   //  • Voice OK = at least 2 notes hit at „Cântă ce auzi” and at least 60 % of those sung (2 of 3, 3 of 5). Voice OK lifts the verdict to at least
   //    „Ai ureche”; the voice never lowers it. A refused microphone or a skipped game lowers nothing.
-  const word = G => { const n = settled(G).length; if(!n) return null; const e = gameErr(G); return e <= 1 ? 2 : e <= 2 ? 1 : 0; };
+  // Relu (8 dec): three questions per game. No miss (one „aproape” at the rhythm is forgiven) → Foarte bine; one miss → Bine; two or more → De exersat
+  const word = G => { const n = settled(G).length; if(!n) return null; const e = gameErr(G); return e <= .5 ? 2 : e <= 1.5 ? 1 : 0; };
   function voiceOk(R){ if(R.sing.skipped) return false; const a = settled(R.sing), h = a.filter(q => q.res === 1).length; return h >= 2 && h / a.length >= .6; }
   //  • Children (6–9): „Câte note” counts only when it is „Foarte bine”: it can help, never lower (two notes melting into one is normal at that age).
   function verdict(R){ const Gs = [R.ud, R.cnt, R.sing, R.mel, R.rh], w = Gs.map(G => G.skipped ? null : word(G)), vok = voiceOk(R);
@@ -1884,7 +1987,8 @@ const STR = {
     let level = mTop && counted.every(i => w[i] === 2) ? 2 : weak.length + mWeak <= 1 ? 1 : 0; const raised = level === 0 && vok, raisedMel = level === 0 && !vok && w[3] === 2; if(raised || raisedMel) level = 1;
     const heard = R.ud.qs.filter(q => q.res === 1 && q.dir !== 'same').map(q => q.d), fine = heard.length ? Math.min(...heard) : null;
     return {level, w, counted, weak, vok, raised, raisedMel, misses, kid: !!R.kid, checked: counted.some(i => Gs[i].total > 3), fine}; }
-  function finish(){ const R = st.run; R.done = true; stopMic(); st.mic = st.mic === 'on' ? 'off' : st.mic;
+  function finish(){ const R = st.run; R.done = true;
+    store.set('prevRun', {mel: real(R.mel).map(q => q.frag && q.frag.s + q.frag.lv).filter(Boolean), rh: real(R.rh).map(q => q.id)}); stopMic(); st.mic = st.mic === 'on' ? 'off' : st.mic;
     const mr = st.miniRes || {}, v = verdict(R), rec = {...v, m: [miniWord(mr.vol), miniWord(mr.dur)], at: Date.now(), noMic: R.sing.skipped};
     if(real(R.ud).length && real(R.cnt).length){ st.last = rec; store.set('last', rec); } show('scRes'); renderResult(rec, true); }
   const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -1894,7 +1998,7 @@ const STR = {
   const FILL = {2: 1, 1: .66, 0: .33};
   const countedOf = rec => rec.counted || [0, 1, 3, 4].filter(i => rec.w[i] !== null);
   function fillsOf(rec){ const c = countedOf(rec), m = rec.m || [null, null]; return [...m.map(x => x === null || x === undefined ? 0 : FILL[x]), ...rec.w.map((x, i) => x === null ? 0 : c.includes(i) || x >= 1 ? FILL[x] : 0)]; }
-  const miniWord = a => { if(!a || !a.length) return null; const e = a.filter(x => !x).length; return e <= 1 ? 2 : e === 2 ? 1 : 0; };
+  const miniWord = a => { if(!a || !a.length) return null; const e = a.filter(x => !x).length; return e === 0 ? 2 : e === 1 ? 1 : 0; };
   const partD = (i, f) => f > 0 ? sectorD(i * DA - DA / 2, i * DA + DA / 2, 56, 56 + 76 * f) : '';
   // the moment: the parts fill one by one, each with a note a step higher; then the ball comes into the middle, with a chord and a few sparks
   function resultShow(rec){ const F = fillsOf(rec), parts = [...$('resCir').querySelectorAll('.fillp')], ball = $('resBall'), t0 = audio() + .25; [...$('resRows').querySelectorAll('.f')].forEach((el, i) => later(() => { el.style.width = Math.round(F[i] * 100) + '%'; }, 250 + i * 550));
