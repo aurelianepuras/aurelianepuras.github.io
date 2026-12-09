@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ureche, spune-ne cum a fost</title>
+<meta name="claude:search" content="Chestionar pentru oamenii care încearcă aplicația Ureche, un test de ureche muzicală pe telefon. Are sarcini scurte, întrebări despre ce a mers și ce nu, preț și un buton care strânge răspunsurile ca să fie trimise.">
+<style>
+:root{--acc:#0D8A84;--ink:#16181B;--bg:#EEF0F1;--soft:#E1E4E7;--mute:#5A5F66;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--ink:#E8EAED;--bg:#101216;--soft:#1C2026;--mute:#A0A6AD;--acc:#4CC2BA;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:34px;line-height:1.05;margin:0 0 10px;letter-spacing:-.5px}
+h2{font-size:22px;margin:40px 0 6px;color:var(--acc)}
+p{margin:0 0 12px}
+.mute{color:var(--mute);font-size:15px}
+.go{display:block;text-align:center;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;padding:16px;border-radius:16px;margin:18px 0}
+@media(prefers-color-scheme:dark){.go{color:#06201e}}
+.q{margin:22px 0 8px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{flex:1 1 auto}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts span{display:block;text-align:center;background:var(--soft);padding:13px 14px;border-radius:14px;cursor:pointer;min-height:48px}
+.opts input:checked+span{background:var(--acc);color:#fff;font-weight:700}
+@media(prefers-color-scheme:dark){.opts input:checked+span{color:#06201e}}
+.opts input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.scale{display:grid;grid-template-columns:repeat(6,1fr)}
+.scale label{flex:none}
+textarea,input[type=text]{width:100%;font:inherit;color:inherit;background:var(--soft);border:0;border-radius:14px;padding:13px 14px;min-height:48px}
+textarea{min-height:92px;resize:vertical}
+.task{background:var(--soft);border-radius:18px;padding:16px 16px 4px;margin:18px 0}
+.task b{display:block;margin-bottom:4px}
+.btn{width:100%;font:inherit;font-weight:700;border:0;border-radius:16px;padding:16px;background:var(--acc);color:#fff;margin-top:12px;cursor:pointer}
+@media(prefers-color-scheme:dark){.btn{color:#06201e}}
+.btn.alt{background:var(--soft);color:var(--ink)}
+#out{width:100%;min-height:200px;font-size:14px;margin-top:14px;display:none}
+#msg{margin-top:10px;color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Ureche, spune-ne cum a fost</h1>
+<p>Ureche e o aplicație care îți măsoară urechea muzicală în câteva jocuri scurte, direct pe telefon. Încă o terminăm, iar tu ne ajuți să vedem ce merge și ce nu.</p>
+<p class="mute">Nu te testăm pe tine. Testăm aplicația. Dacă te-ai încurcat undeva, e vina aplicației, deci cu atât mai mult vrem să aflăm. Durează cam 15 minute. Răspunsurile sunt anonime, nu cerem nume.</p>
+
+<h2>Înainte să începi</h2>
+<p>Ai nevoie de un telefon, de sunetul dat tare (și telefonul scos de pe silențios), de un loc liniștit și de microfon. Pentru copii, e bine să stea un adult alături, dar să nu ajute decât dacă se blochează de tot.</p>
+<a class="go" id="lnk" href="https://aurelianepuras.github.io/ureche-test/?v=19" target="_blank" rel="noopener">Deschide aplicația Ureche</a>
+<p class="mute">Se deschide într-o filă nouă. Când termini, te întorci aici.</p>
+
+<h2>Despre tine</h2>
+<div class="q">Cine a folosit aplicația?</div>
+<div class="opts" data-k="Cine a folosit">
+<label><input type="radio" name="cine" value="Adult"><span>Un adult</span></label>
+<label><input type="radio" name="cine" value="Copil, cu un adult alături"><span>Un copil, cu un adult alături</span></label>
+</div>
+<div class="q">Câți ani are cel care a testat?</div>
+<input type="text" data-k="Vârsta" inputmode="numeric" autocomplete="off">
+<div class="q">Cât de mult ai de-a face cu muzica?</div>
+<div class="opts" data-k="Muzică">
+<label><input type="radio" name="muz" value="Deloc"><span>Deloc</span></label>
+<label><input type="radio" name="muz" value="Puțin, ascult sau cânt pentru plăcere"><span>Puțin</span></label>
+<label><input type="radio" name="muz" value="Am studiat muzica"><span>Am studiat muzica</span></label>
+</div>
+<div class="q">Ce telefon ai?</div>
+<div class="opts" data-k="Telefon">
+<label><input type="radio" name="tel" value="iPhone"><span>iPhone</span></label>
+<label><input type="radio" name="tel" value="Android"><span>Android</span></label>
+</div>
+<div class="q">Modelul telefonului, dacă știi</div>
+<input type="text" data-k="Model telefon" autocomplete="off">
+
+<h2>Pe parcurs</h2>
+<p>Fă testul de la un cap la altul. După fiecare pas, bifează cum a fost. Nu te grăbi și spune ce gândești.</p>
+
+<div class="task"><b>1. Primul ecran</b>
+<p class="mute">Înainte să apeși ceva, citește ce scrie.</p>
+<div class="q">Ai înțeles ce face aplicația?</div>
+<div class="opts" data-k="1 Primul ecran, ai înțeles"><label><input type="radio" name="p1" value="Da, imediat"><span>Da, imediat</span></label><label><input type="radio" name="p1" value="Pe jumătate"><span>Pe jumătate</span></label><label><input type="radio" name="p1" value="Nu"><span>Nu</span></label></div>
+<div class="q">Ce credeai că o să se întâmple?</div>
+<textarea data-k="1 Ce credeai"></textarea></div>
+
+<div class="task"><b>2. Verificarea sunetului</b>
+<div class="q">Ai auzit clar pianul?</div>
+<div class="opts" data-k="2 Sunetul clar"><label><input type="radio" name="p2" value="Da"><span>Da</span></label><label><input type="radio" name="p2" value="Prea încet"><span>Prea încet</span></label><label><input type="radio" name="p2" value="Prea tare"><span>Prea tare</span></label><label><input type="radio" name="p2" value="Nu am auzit"><span>Nu am auzit</span></label></div></div>
+
+<div class="task"><b>3. Jocurile cu răspuns pe butoane</b>
+<div class="q">Ai știut la fiecare joc ce ai de făcut?</div>
+<div class="opts" data-k="3 Ai știut ce ai de făcut"><label><input type="radio" name="p3" value="La toate"><span>La toate</span></label><label><input type="radio" name="p3" value="La cele mai multe"><span>La cele mai multe</span></label><label><input type="radio" name="p3" value="La puține"><span>La puține</span></label></div>
+<div class="q">Unde te-ai oprit și ai zis „ce trebuie să fac aici?”</div>
+<textarea data-k="3 Unde te-ai oprit"></textarea>
+<div class="q">A fost vreun moment când ai apăsat și nu s-a întâmplat nimic, sau s-a întâmplat târziu?</div>
+<div class="opts" data-k="3 Întârzieri"><label><input type="radio" name="p3b" value="Nu"><span>Nu</span></label><label><input type="radio" name="p3b" value="Da, o dată"><span>Da, o dată</span></label><label><input type="radio" name="p3b" value="Da, de mai multe ori"><span>De mai multe ori</span></label></div>
+<div class="q">Dacă da, unde?</div>
+<textarea data-k="3 Unde, întârzieri"></textarea></div>
+
+<div class="task"><b>4. Jocurile în care cânți sau fredonezi</b>
+<div class="q">Microfonul a mers fără probleme?</div>
+<div class="opts" data-k="4 Microfon"><label><input type="radio" name="p4" value="Da"><span>Da</span></label><label><input type="radio" name="p4" value="Am avut probleme"><span>Am avut probleme</span></label><label><input type="radio" name="p4" value="Nu am vrut să-l las pornit"><span>Nu am vrut să-l pornesc</span></label></div>
+<div class="q">Ai înțeles când trebuie să cânți și când să taci?</div>
+<div class="opts" data-k="4 Când cânți"><label><input type="radio" name="p4b" value="Da"><span>Da</span></label><label><input type="radio" name="p4b" value="Cu greu"><span>Cu greu</span></label><label><input type="radio" name="p4b" value="Nu"><span>Nu</span></label></div>
+<div class="q">Ți s-a părut că aplicația te-a ascultat corect?</div>
+<div class="opts" data-k="4 Ascultat corect"><label><input type="radio" name="p4c" value="Da"><span>Da</span></label><label><input type="radio" name="p4c" value="Nu mereu"><span>Nu mereu</span></label><label><input type="radio" name="p4c" value="Nu"><span>Nu</span></label></div>
+<div class="q">Spune ce s-a întâmplat</div>
+<textarea data-k="4 Ce s-a întâmplat"></textarea></div>
+
+<div class="task"><b>5. Rezultatul de la sfârșit</b>
+<div class="q">Ai înțeles ce înseamnă scorul?</div>
+<div class="opts" data-k="5 Scorul"><label><input type="radio" name="p5" value="Da"><span>Da</span></label><label><input type="radio" name="p5" value="Pe jumătate"><span>Pe jumătate</span></label><label><input type="radio" name="p5" value="Nu"><span>Nu</span></label></div>
+<div class="q">Ți s-a părut corect pentru urechea ta?</div>
+<div class="opts" data-k="5 Corect"><label><input type="radio" name="p5b" value="Prea mare"><span>Prea mare</span></label><label><input type="radio" name="p5b" value="Cam cât mă așteptam"><span>Cam cât mă așteptam</span></label><label><input type="radio" name="p5b" value="Prea mic"><span>Prea mic</span></label></div></div>
+
+<h2>În general</h2>
+<div class="q">Cât de ușor a fost de folosit, de la 1 (foarte greu) la 6 (foarte ușor)?</div>
+<div class="opts scale" data-k="Ușurință">
+<label><input type="radio" name="u" value="1"><span>1</span></label><label><input type="radio" name="u" value="2"><span>2</span></label><label><input type="radio" name="u" value="3"><span>3</span></label><label><input type="radio" name="u" value="4"><span>4</span></label><label><input type="radio" name="u" value="5"><span>5</span></label><label><input type="radio" name="u" value="6"><span>6</span></label></div>
+<div class="q">Cât de probabil e să o recomanzi unui prieten, de la 0 la 10?</div>
+<input type="text" data-k="Recomandare 0-10" inputmode="numeric" autocomplete="off">
+<div class="q">Ți-ai dori să o mai folosești mâine?</div>
+<div class="opts" data-k="Mâine"><label><input type="radio" name="m" value="Da"><span>Da</span></label><label><input type="radio" name="m" value="Poate"><span>Poate</span></label><label><input type="radio" name="m" value="Nu"><span>Nu</span></label></div>
+<div class="q">Ce ți-a plăcut cel mai mult?</div>
+<textarea data-k="Cel mai mult"></textarea>
+<div class="q">Ce ți-a plăcut cel mai puțin sau te-a enervat?</div>
+<textarea data-k="Cel mai puțin"></textarea>
+<div class="q">A fost ceva ce nu ai înțeles, un cuvânt sau un desen?</div>
+<textarea data-k="Ce nu ai înțeles"></textarea>
+<div class="q">S-a stricat ceva? Aplicația s-a blocat, a dispărut sunetul, a apărut ceva ciudat?</div>
+<textarea data-k="Ce s-a stricat"></textarea>
+
+<h2>Prețul</h2>
+<p class="mute">Aplicația va fi în Google Play și App Store, la 9,99 lei.</p>
+<div class="q">După ce ai încercat-o, ai plăti 9,99 lei pentru ea?</div>
+<div class="opts" data-k="Plătești 9,99"><label><input type="radio" name="pl" value="Da"><span>Da</span></label><label><input type="radio" name="pl" value="Depinde"><span>Depinde</span></label><label><input type="radio" name="pl" value="Nu"><span>Nu</span></label></div>
+<div class="q">De ce?</div>
+<textarea data-k="De ce plătești sau nu"></textarea>
+<div class="q">Dacă ai fi în magazin, ce ți-ar trebui ca să o cumperi?</div>
+<textarea data-k="Ce ți-ar trebui să cumperi"></textarea>
+
+<h2>Încă o dată</h2>
+<div class="q">Dacă ai putea schimba un singur lucru, care ar fi?</div>
+<textarea data-k="Un singur lucru"></textarea>
+
+<h2>Gata</h2>
+<p>Mulțumim. Apasă mai jos și trimite răspunsurile cui ți-a dat testul. Dacă telefonul te întreabă pe ce aplicație, alege WhatsApp, mesaje sau e-mail.</p>
+<button class="btn" id="trimite" type="button">Trimite răspunsurile</button>
+<button class="btn alt" id="copiaza" type="button">Copiază răspunsurile</button>
+<div id="msg" role="status"></div>
+<textarea id="out" readonly aria-label="Răspunsurile tale"></textarea>
+</main>
+<script>
+function strange(){
+  const r=['Ureche, răspunsuri la test',''];
+  document.querySelectorAll('[data-k]').forEach(e=>{
+    let v='';
+    if(e.classList.contains('opts')){const c=e.querySelector('input:checked');v=c?c.value:'';}
+    else v=e.value.trim();
+    r.push(e.dataset.k+' — '+(v||'(fără răspuns)'));
+  });
+  return r.join('\n');
+}
+const out=document.getElementById('out'),msg=document.getElementById('msg');
+function arata(t){out.value=t;out.style.display='block';}
+document.getElementById('copiaza').onclick=async()=>{
+  const t=strange();arata(t);
+  try{await navigator.clipboard.writeText(t);msg.textContent='Copiat. Lipește-l într-un mesaj.';}
+  catch(e){out.select();msg.textContent='Selectează textul de mai jos și copiază-l.';}
+};
+document.getElementById('trimite').onclick=async()=>{
+  const t=strange();arata(t);
+  if(navigator.share){try{await navigator.share({text:t});msg.textContent='Trimis, mulțumim.';return;}catch(e){if(e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(t);msg.textContent='Copiat. Lipește-l într-un mesaj.';}
+  catch(e){out.select();msg.textContent='Selectează textul de mai jos și copiază-l.';}
+};
+</script>
+</body>
+</html>
