@@ -660,6 +660,15 @@ body.win .cap,body.win .key,body.win .dbg{opacity:1}
   #scRes .tx{font-size:17px;line-height:1.35}
   #scRes .exp{margin-top:8px}
 }
+
+/* ================= Pornirea în trei pași (Relu, 10 dec) ================= */
+#scStart[data-step="1"] .low,#scStart[data-step="1"] #begin,#scStart[data-step="2"] #begin,#scStart[data-step="2"] #beginKid,#scStart[data-step="2"] .exp,
+#scStart[data-step="3"] #startCir,#scStart[data-step="3"] #soundHelp,#scStart[data-step="3"] #startNext{display:none}
+#scStart[data-step="3"] #beginKid{display:flex;align-self:stretch;align-items:center;justify-content:center;min-height:64px;border-radius:16px;background:var(--tone);text-decoration:none;font:800 20px/1.2 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--ink);padding:0 16px;margin-top:0}
+#scStart[data-step="3"] #beginKid:active{background:var(--tone-press)}
+#scStart[data-step="3"] #beginKid span{text-decoration:none}
+#scStart[data-step="1"] .foot{margin-top:auto}
+#scStart[data-step="3"] #beginKid{width:100%;margin-left:0;margin-right:0}
 </style>
 </head>
 <body>
@@ -673,14 +682,14 @@ body.win .cap,body.win .key,body.win .dbg{opacity:1}
   </div>
   <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barFill"></i></div>
 
-  <!-- 0 start: the poster, and a wide plate that plays the piano -->
+  <!-- 0 start, in three steps (Relu, 10 dec, after a girl of 13 said the first screen held too much): the poster, the sound check, who does the test -->
   <section class="screen" id="scStart">
     <p class="tag prac" id="startTag"></p>
     <h2 class="q t" id="startH"></h2>
     <div class="exp"><p class="tx" id="startSay"></p></div>
     <div class="low"><button class="probe" id="startCir"><span><span class="w" id="probeW"></span><span class="s" id="probeS"></span></span><span class="stairs" id="stairs" aria-hidden="true"></span></button>
       <p class="help" id="soundHelp"></p><button class="lnk" id="beginKid"><span id="beginKidT"></span></button></div>
-    <div class="foot"><button class="btn" id="begin"></button></div>
+    <div class="foot"><button class="btn" id="startNext"></button><button class="btn" id="begin"></button></div>
   </section>
 
   <!-- 1a up/down: learn -->
@@ -783,7 +792,7 @@ body.win .cap,body.win .key,body.win .dbg{opacity:1}
 <div class="scrim" id="scrim"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" aria-hidden="true">
   <h2 id="setTitle"></h2>
-  <button class="set lastres" id="seeLast" hidden><span id="seeLastL"></span><span class="v"><b id="seeLastV"></b><small id="seeLastD"></small></span></button>
+  <button class="set lastres" id="seeLast" hidden><span id="seeLastL"></span><span class="v"><b id="seeLastV"></b><small id="seeLastD"></small></span></button><div id="seeHist"></div>
   <div class="set"><span id="sTheme"></span><div class="seg" id="themeSeg"><button data-v="auto"></button><button data-v="day"></button><button data-v="night"></button></div></div>
   <div class="set"><span id="sA4"></span><div class="stepper"><button id="aMinus"></button><output id="aOut"></output><button id="aPlus"></button></div></div>
   <p class="pro" id="sA4Info"></p>
@@ -844,7 +853,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address is
 // every text of the app, in one place
 const STR = {
   brand: 'Ureche', loading: 'Se încarcă…',
-  start: { tag: 'Șapte jocuri, zece minute', h: 'Ai ureche<br>muzicală?', sub: 'Șapte jocuri scurte, cam zece minute.<br>Fără partitură, fără teorie.', go: 'Fac eu testul', lastL: 'Ultimul rezultat', lastKid: 'copilul', kid: 'Îl face copilul meu · 6–9 ani', kidNote: 'Stai lângă copil și citește-i întrebările. Ascultă și răspunde copilul.', last: (v, d) => `Ultimul rezultat, ${v} (${d})`,
+  start: { tag: 'Șapte jocuri, zece minute', h: 'Ai ureche<br>muzicală?', sub: 'Șapte jocuri scurte, cam zece minute.<br>Fără partitură, fără teorie.', go: 'Fac eu testul', next: 'Mai departe', tag2: 'Înainte de test', h2: 'Se aude<br>pianul?', h3: 'Cine face<br>testul?', say3: 'Un adult face testul singur. Un copil de 6–9 ani îl face cu tine alături.', lastL: 'Ultimul rezultat', histL: ['Cel dinainte', 'Acum două teste'], lastKid: 'copilul', kid: 'Îl face copilul meu · 6–9 ani', kidNote: 'Stai lângă copil și citește-i întrebările. Ascultă și răspunde copilul.', last: (v, d) => `Ultimul rezultat, ${v} (${d})`,
     probes: ['Tare–încet', 'Lung–scurt', 'Sus–jos', 'Câte note', 'Cântă', 'Melodia', 'Ritmul'], stairsAria: 'Verificăm sunetul. Atinge aici. Dacă auzi pianul, sunetul e pornit.', probeW: 'Verificăm sunetul', probeS: 'Atinge aici. Dacă auzi pianul, sunetul e pornit.', say: 'Fără partitură, fără teorie.<span class="sm">De la echipa Fermata.</span>',
     check: 'Verifică sunetul, atinge treptele', checkHelp: 'Dacă nu se aude nimic, sunetul e oprit. Scoate telefonul din modul silențios.' },
   games: ['Sus sau jos', 'Câte note auzi', 'Cântă ce auzi', 'Ține minte melodia', 'Bate ritmul'],
@@ -929,9 +938,9 @@ const STR = {
     tipTop: 'Pasul următor, niște lecții de muzică i-ar prinde bine.'},
   set: { title: 'Setări', theme: 'Temă', auto: 'Auto', day: 'Zi', night: 'Noapte', a4: 'La de referință', minus: 'Mai jos', plus: 'Mai sus', hz: n => `${n} Hz`,
     a4Info: 'După acest La se acordă pianul din test și se judecă cântatul tău. De obicei, 440 Hz.',
-    about: 'Un test scurt de ureche muzicală, șapte jocuri, cam zece minute. Microfonul ascultă doar când îl pornești tu și nu înregistrează, nu trimite nimic. Se păstrează doar ultimul rezultat, pe telefonul tău.',
+    about: 'Un test scurt de ureche muzicală, șapte jocuri, cam zece minute. Microfonul ascultă doar când îl pornești tu și nu înregistrează, nu trimite nimic. Se păstrează doar ultimele trei rezultate, pe telefonul tău.',
     lic: 'Licențe. Sunetele de pian sunt înregistrate de echipa Fermata. Fonturile Big Shoulders Display și Work Sans, SIL Open Font License 1.1.',
-    privacy: 'Confidențialitate', reset: 'Ia-o de la capăt și șterge ultimul rezultat', resetSure: 'Sigur? Apasă din nou', done: 'Gata' },
+    privacy: 'Confidențialitate', reset: 'Ia-o de la capăt și șterge rezultatele', resetSure: 'Sigur? Apasă din nou', done: 'Gata' },
   aria: { settings: 'Setări', bar: 'Cât din test ai făcut', dots: (i, n, marks) => `Întrebarea ${i} din ${n}.` + marks.map((m, k) => ` ${k + 1}, ${m === 'ok' ? 'corect' : m === 'al' ? 'aproape' : m === 'sk' ? 'sărit' : 'greșit'}.`).join(''),
     result: (lvl, rows) => `${lvl} ${rows}` }
 };
@@ -941,7 +950,7 @@ const STR = {
   const store = { get(k, d){ try{ const v = localStorage.getItem('fu.' + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
                   set(k, v){ try{ localStorage.setItem('fu.' + k, JSON.stringify(v)); }catch(e){} },
                   del(k){ try{ localStorage.removeItem('fu.' + k); }catch(e){} } };
-  const st = { theme: store.get('theme', 'auto'), a4: Math.max(430, Math.min(450, +store.get('a4', 440) || 440)), last: store.get('last', null), run: null, screen: 'scStart', mic: 'off', viewingLast: false, ex: null };
+  const st = { theme: store.get('theme', 'auto'), a4: Math.max(430, Math.min(450, +store.get('a4', 440) || 440)), last: store.get('last', null), hist: store.get('hist', null) || (store.get('last', null) ? [store.get('last', null)] : []), run: null, screen: 'scStart', mic: 'off', viewingLast: false, ex: null };
   const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
   function wpick(list){ let r = Math.random() * list.reduce((a, x) => a + x[1], 0); for(const x of list){ r -= x[1]; if(r <= 0) return x[0]; } return list[list.length - 1][0]; }
   const ICON_SPK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6"/></svg>';
@@ -982,7 +991,7 @@ const STR = {
 
   // ---------- texts into the page ----------
   $('brand').textContent = STR.brand; $('openSettings').setAttribute('aria-label', STR.aria.settings); $('bar').setAttribute('aria-label', STR.aria.bar);
-  $('startTag').textContent = STR.start.tag; $('startH').innerHTML = STR.start.h; $('begin').textContent = STR.start.go; $('beginKidT').textContent = STR.start.kid; $('learnKid').textContent = STR.start.kidNote;
+  $('startTag').textContent = STR.start.tag; $('startH').innerHTML = STR.start.h; $('begin').textContent = STR.start.go; $('startNext').textContent = STR.start.next; $('beginKidT').textContent = STR.start.kid; $('learnKid').textContent = STR.start.kidNote;
   $('stairs').innerHTML = Array.from({length: 8}, (_, i) => `<i style="height:${30 + i * 10}%"></i>`).join(''); $('probeW').textContent = STR.start.probeW; $('probeS').textContent = STR.start.probeS; $('startSay').innerHTML = STR.start.say; $('startCir').setAttribute('aria-label', STR.start.stairsAria); $('soundHelp').innerHTML = STR.start.checkHelp;
   $('learnTag').textContent = STR.learn.tag; $('learnH').innerHTML = STR.learn.h; $('learnSub').innerHTML = STR.learn.sub; $('learnGo').textContent = STR.learn.go;
   { const pl = (id, t, c, a) => `<button class="sec" id="${id}" aria-label="${a}"><span class="lt"><span class="spk">${ICON_SPK}</span><span class="lbd">${t}</span></span><span class="lb">${c}</span></button>`;
@@ -1198,7 +1207,7 @@ const STR = {
   const DEBUG = location.hash.includes('debug'); let dbgN = 0, dbgT = 0, dbgRate = 0;
   function debugShow(f, b){ let e = 0; for(let i = b.length - 2048; i < b.length; i++) e += b[i] * b[i]; dbgN++; const t = performance.now(); if(t - dbgT > 1000){ dbgRate = dbgN; dbgN = 0; dbgT = t; }
     let el = document.getElementById('dbg'); if(!el){ el = document.createElement('div'); el.id = 'dbg'; el.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;font:600 12px monospace;background:#000c;color:#fff;padding:4px 8px;border-radius:6px'; document.body.appendChild(el); }
-    const m = f > 0 ? 69 + 12 * Math.log2(f / st.a4) : 0; el.textContent = `${dbgRate}/s · ${f > 0 ? Math.round(f) + ' Hz ' + STR.sing.names[((Math.round(m) % 12) + 12) % 12] : '—'} · rms ${Math.sqrt(e / 2048).toFixed(3)} · cal ${cal} · ${ctx.sampleRate}`; }
+    const m = f > 0 ? 69 + 12 * Math.log2(f / st.a4) : 0; el.textContent = `${dbgRate}/s · ${f > 0 ? Math.round(f) + ' Hz ' + STR.sing.names[((Math.round(m) % 12) + 12) % 12] : '—'} · rms ${Math.sqrt(e / 2048).toFixed(3)} · liniște ${room.floor.toFixed(4)} · prag ${hearGate().toFixed(4)} · cal ${cal} · ${ctx.sampleRate}`; }
   async function startMic(){ try{ if(navigator.audioSession) navigator.audioSession.type = 'play-and-record'; }catch(e){}
     audio();
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'none';
@@ -1207,7 +1216,8 @@ const STR = {
     try{
       const s = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
       stream = s; micSrc = ctx.createMediaStreamSource(s); analyser = ctx.createAnalyser(); analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0;
-      micSrc.connect(analyser); const mute = ctx.createGain(); mute.gain.value = 0; analyser.connect(mute); mute.connect(ctx.destination); buf = new Float32Array(analyser.fftSize); if(ctx.state === 'suspended') await ctx.resume();
+      // a soft high-pass: some phones give the microphone a constant push or a low rumble that hides a soft voice
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 55; hp.Q.value = .7; micSrc.connect(hp); hp.connect(analyser); room.floor = 0; room.t = 0; const mute = ctx.createGain(); mute.gain.value = 0; analyser.connect(mute); mute.connect(ctx.destination); buf = new Float32Array(analyser.fftSize); if(ctx.state === 'suspended') await ctx.resume();
       micRunning = true; lastRead = ctx.currentTime; requestAnimationFrame(micLoop); return 'on';
     }catch(e){ const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError' || e.name === 'PermissionDeniedError'); return denied ? 'denied' : 'none'; }
   }
@@ -1224,9 +1234,9 @@ const STR = {
       for(let k = 0; k < h; k++){ const wr = Math.cos(ang * k), wi = Math.sin(ang * k);
         for(let i = k; i < n; i += len){ const b = i + h, xr = re[b] * wr - im[b] * wi, xi = re[b] * wi + im[b] * wr; re[b] = re[i] - xr; im[b] = im[i] - xi; re[i] += xr; im[i] += xi; } } } }
   const work = {};
-  function detect(all, rate, fmin, fmax){
+  function detect(all, rate, fmin, fmax, gate = .0025){
     const N = Math.min(all.length, Math.ceil(rate / fmin) + 2 <= 2048 ? 4096 : 8192), b = all.subarray(all.length - N);
-    let rms = 0; for(let i = 0; i < N; i++) rms += b[i] * b[i]; rms = Math.sqrt(rms / N); if(rms < 0.0025) return -1; // Relu (10 dec): a soft voice on some Android phones came in under .004 and was lost; the clarity check below still keeps noise out
+    let rms = 0; for(let i = 0; i < N; i++) rms += b[i] * b[i]; rms = Math.sqrt(rms / N); if(rms < gate) return -1; // the gate follows the room (see hearGate); the clarity check below still keeps noise out
     const M = 2 * N; if(work.M !== M){ work.M = M; work.re = new Float64Array(M); work.im = new Float64Array(M); work.nsdf = new Float64Array(N); }
     const re = work.re, im = work.im; re.fill(0); im.fill(0);
     for(let i = 0; i < N; i++) re[i] = b[i];
@@ -1244,6 +1254,22 @@ const STR = {
     const y1 = nsdf[p - 1], y2 = nsdf[p], y3 = nsdf[p + 1], a = (y1 + y3 - 2 * y2) / 2, bb = (y3 - y1) / 2, t0 = a ? p - bb / (2 * a) : p;
     return rate / t0; }
   const VOICE = [65, 1100]; // a man's low voice up to a child's high one
+  // Relu (10 dec), o elevă cu Samsung: the app heard one note of her melody, or nothing. With the phone's automatic gain off (it must stay off,
+  // see startMic) some Android phones give a soft voice at a tenth of the loudness of an iPhone, under any fixed gate. So nothing is fixed any more:
+  // the app measures how quiet this room is on this phone, all the time, and a voice is whatever rises clearly above that.
+  // The quiet falls fast. It rises fast too while nobody is asked to sing (so a hum in the room, a fan, a fridge are known before the singing),
+  // and slowly during the singing (twice in 8 s). It never rises while the app itself plays and never while a clear voice is heard.
+  // A frame of pure digital silence (the microphone not yet awake) is not a measure of the room and is skipped.
+  const room = {floor: 0, t: 0, voiced: -9};
+  function roomHear(r, now){ const dt = Math.min(.25, Math.max(0, now - room.t)); room.t = now; if(r < 2e-5) return;
+    if(!room.floor){ room.floor = r; return; }
+    if(r < room.floor) room.floor += (r - room.floor) * .3;
+    else if(now > soundEnd + .3 && now - room.voiced > .15){
+      if(listen && now >= listen.from) room.floor = Math.min(r, room.floor * Math.pow(2, dt / 8)); else room.floor += (r - room.floor) * (1 - Math.exp(-dt / .8)); } }
+  // the softest sound still taken as a voice: well above the room's quiet. In a loud room the old fixed gate is enough, unless the room itself is louder than that
+  const hearGate = () => { const g = 2.5 * room.floor; return Math.max(.0006, g > .004 ? Math.max(.004, 1.5 * room.floor) : g); };
+  // how loud, for the wave: 0 at the room's quiet, 1 a hundred times above it, so a soft voice moves the wave on any phone
+  const hearLvl = r => Math.max(Math.min(1, r * 9), Math.min(1, Math.max(0, Math.log(r / Math.max(.0004, 2 * room.floor)) / Math.log(100))));
 
   // claps: energy of every 128 new samples; an attack is a block well above the adaptive noise floor and above what came just before
   const onset = {floor: .003, prev: [], last: -1};
@@ -1267,12 +1293,13 @@ const STR = {
   function micLoop(){ if(!micRunning || !analyser) return;
     const now = ctx.currentTime;
     if(now !== lastRead){ analyser.getFloatTimeDomainData(buf);
-      if(listen && now >= listen.from){ let e = 0; for(let i = buf.length - 1024; i < buf.length; i++) e += buf[i] * buf[i]; meter(listen.kind + 'Meter', Math.min(1, Math.sqrt(e / 1024) * 9)); }
+      let e = 0; for(let i = buf.length - 1024; i < buf.length; i++) e += buf[i] * buf[i]; e = Math.sqrt(e / 1024); roomHear(e, now);
+      if(listen && now >= listen.from){ meter(listen.kind + 'Meter', hearLvl(e)); if(e > Math.max(hearGate(), 4 * room.floor)) listen.lastSound = now; }
       if(listen && listen.kind === 'rh' && now >= listen.from){ const c = claps(now); c.forEach(x => addClap(x.t, 'mic', x.e)); } else if(listen && listen.kind === 'rh') claps(now);
       lastRead = now; lastPerf = performance.now(); }
     const pnow = performance.now(), vnow = now + (pnow - lastPerf) / 1000;
     if(listen && (listen.kind === 'sing' || listen.kind === 'mel') && pnow - lastPitch >= 25 && vnow >= listen.from){ lastPitch = pnow;
-      analyser.getFloatTimeDomainData(buf); let f = detect(buf, ctx.sampleRate, VOICE[0] * .9, VOICE[1] * 1.1); if(f > 0) f *= Math.pow(2, -cal / 1200);
+      analyser.getFloatTimeDomainData(buf); let f = detect(buf, ctx.sampleRate, VOICE[0] * .9, VOICE[1] * 1.1, hearGate()); if(f > 0){ f *= Math.pow(2, -cal / 1200); room.voiced = now; }
       if(DEBUG) debugShow(f, buf); (listen.kind === 'sing' ? singFrame : melFrame)(f > VOICE[0] && f < VOICE[1] ? f : -1, vnow); }
     if(listen && listen.tick) listen.tick(ctx.currentTime);
     requestAnimationFrame(micLoop); }
@@ -1341,9 +1368,17 @@ const STR = {
   // ---------- start ----------
   const fmtDate = ts => { const d = new Date(ts); return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; };
   // the last result lives in the menu (Relu, 7 dec): the start screen stays clean
-  function renderStart(){ const L = st.last; $('seeLast').hidden = !L; $('seeLastL').textContent = STR.start.lastL;
+  // the start in three steps: 1 the poster, 2 the sound check, 3 who does the test
+  function startStep(n){ const s = $('scStart'); s.dataset.step = n; if(!ET_EXT) $('startTag').textContent = n === 1 ? STR.start.tag : STR.start.tag2;
+    $('startH').innerHTML = [STR.start.h, STR.start.h2, STR.start.h3][n - 1]; $('startSay').innerHTML = n === 3 ? STR.start.say3 : STR.start.say; s.scrollTop = 0;
+    // a new step is a new screen for somebody who does not see it: it is announced, and the focus goes to its main button
+    if(n > 1){ say([STR.start.h, STR.start.h2, STR.start.h3][n - 1].replace(/<br>/g, ' ') + (n === 3 ? ' ' + $('startSay').textContent : '')); (n === 3 ? $('begin') : $('startNext')).focus({preventScroll: true}); } }
+  function renderStart(){ startStep(1); const L = st.last; $('seeLast').hidden = !L; $('seeLastL').textContent = STR.start.lastL;
     if(L){ $('seeLastV').textContent = STR.res.steps[L.level] + (L.kid ? ' · ' + STR.start.lastKid : ''); $('seeLastD').textContent = fmtDate(L.at);
-      $('seeLast').setAttribute('aria-label', STR.start.last((L.kid ? STR.res.kidLevels : STR.res.levels)[L.level].replace(/\.$/, ''), fmtDate(L.at))); } }
+      $('seeLast').setAttribute('aria-label', STR.start.last((L.kid ? STR.res.kidLevels : STR.res.levels)[L.level].replace(/\.$/, ''), fmtDate(L.at))); }
+    // Relu (10 dec): the last three tests, so you see if the ear grows. The newest is the button above; the two before it follow.
+    const H = (st.hist || []).slice(1, 3); $('seeHist').innerHTML = H.map((x, i) => `<button class="set lastres" data-h="${i + 1}"><span>${STR.start.histL[i]}</span><span class="v"><b>${STR.res.steps[x.level] + (x.kid ? ' · ' + STR.start.lastKid : '')}</b><small>${fmtDate(x.at)}</small></span></button>`).join('');
+    $('seeHist').querySelectorAll('button').forEach(b => b.onclick = () => { openSheet(false); abortListen(); stopMic(); if(st.mic === 'on') st.mic = 'off'; audio(); loadPiano(); st.viewingLast = true; show('scRes'); renderResult(st.hist[+b.dataset.h]); }); }
   // testing in pieces (Relu, 7 dec): #etapa1 … #etapa7 opens one piece of the test alone, and it stops where that piece ends
   const ET_EXT = +((location.hash.match(/^#etapa([1-9])/) || [])[1] || 0), ETAPA = ET_EXT <= 1 ? ET_EXT : ET_EXT >= 4 ? ET_EXT - 2 : 0, MINI_ET = ET_EXT === 2 ? 'vol' : ET_EXT === 3 ? 'dur' : null, extOf = n => n === 1 ? 1 : n + 2, ETAPE = ['Pornirea', 'Tare sau încet', 'Lung sau scurt', ...STR.games, 'Rezultatul'], etapaX = x => `Etapa ${x} din 9 · ${ETAPE[x - 1]}`, etapaTag = n => etapaX(extOf(n));
   const STAGE_REC = {m: [2, 1], level: 1, w: [2, 1, 2, 1, 0], counted: [0, 1, 4], weak: [4], vok: true, raised: false, raisedMel: false, misses: 3, kid: false, checked: false, fine: 2};
@@ -1408,6 +1443,7 @@ const STR = {
     // a shortcut for trying: straight to the first scored question
     if(location.hash === '#test'){ nextUd(); return; }
     st.jump = j; if(j){ if(j === 1){ if(ETAPA) show('scLearn'); else welcome(); return; } if(j === 2){ startEx('cnt'); return; } toMic(); return; } welcome(); }
+  $('startNext').onclick = () => { if(+$('scStart').dataset.step === 2) clearTimers('play'); startStep(Math.min(3, +$('scStart').dataset.step + 1)); };
   $('begin').onclick = () => begin(false); $('beginKid').onclick = () => begin(true);
   // the sound check: the five parts light up one after another, Do Re Mi Fa Sol, so nobody thinks the app is broken
   async function hop(){ audio(); await loadPiano(); stopAll(); clearTimers('play'); const parts = [...$('stairs').children], t = ctx.currentTime + .05; parts.forEach(x => x.classList.remove('lit'));
@@ -1752,9 +1788,11 @@ const STR = {
     const limit = Math.max(3 + n * 1.15, 5 + 2.2 * len);
     setMicBtn('mel', true); $('contour').innerHTML = ''; $('melNote').hidden = true; $('melListen').hidden = true; $('melNext').hidden = true; fb('mel', '', STR.mel.note + ' ' + STR.mel.now);
     const from = ctx.currentTime + wait / 1000;
-    listen = { kind: 'mel', q, from, t0: from, seg: null, segs: [], pend: [], lastVoice: 0, voiced: 0, nf: fold(q.notes).length,
+    listen = { kind: 'mel', q, from, t0: from, seg: null, segs: [], pend: [], lastVoice: 0, lastSound: 0, voiced: 0, nf: fold(q.notes).length,
       tick(now){ const t = now - this.t0; if(t > limit) return endMel();
-        if(this.voiced && now - this.lastVoice > (this.segs.length >= this.nf && t > .5 * len ? .8 : q.rest || 1.4)) endMel(); },
+        // the silence that ends the singing is a real silence: a breathy sound whose pitch is not clear still counts as singing, for two more seconds at most
+        const gap = this.segs.length >= this.nf && t > .5 * len ? .8 : q.rest || 1.4, quiet = now - this.lastVoice;
+        if(this.voiced && quiet > gap && (now - this.lastSound > .5 || quiet > gap + 2)) endMel(); },
       abort(){ setMicBtn('mel', false); ear('mel', false); $('melNote').hidden = false; $('melListen').hidden = false; fb('mel', '', melHelp(q)); } };
     listen.stopAfter = performance.now() + wait + 700; later(() => goLive('mel'), wait, 'play'); }
   // singing → notes: a run of steady frames is a note; a jump of more than ~70 cents that lasts, or a silence, closes it
@@ -2007,7 +2045,7 @@ const STR = {
   function finish(){ const R = st.run; R.done = true;
     store.set('prevRun', {mel: real(R.mel).map(q => q.frag && q.frag.s + q.frag.lv).filter(Boolean), rh: real(R.rh).map(q => q.id), keys: Object.fromEntries(real(R.mel).filter(q => q.key != null).map(q => [q.song, q.key]))}); stopMic(); st.mic = st.mic === 'on' ? 'off' : st.mic;
     const mr = st.miniRes || {}, v = verdict(R), rec = {...v, m: [miniWord(mr.vol), miniWord(mr.dur)], at: Date.now(), noMic: R.sing.skipped};
-    if(real(R.ud).length && real(R.cnt).length){ st.last = rec; store.set('last', rec); } show('scRes'); renderResult(rec, true); }
+    if(real(R.ud).length && real(R.cnt).length){ st.last = rec; store.set('last', rec); st.hist = [rec, ...st.hist].slice(0, 3); store.set('hist', st.hist); } show('scRes'); renderResult(rec, true); }
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const list = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + STR.verdict.and + a[a.length - 1];
   // the five games are the five parts of the circle, as at the start; every part is filled as far as its game went:
@@ -2075,7 +2113,7 @@ const STR = {
   let resetArm = 0;
   function disarmReset(){ clearTimeout(resetArm); resetArm = 0; $('reset').textContent = STR.set.reset; $('reset').classList.remove('arm'); }
   $('reset').onclick = () => { if(!resetArm){ $('reset').textContent = STR.set.resetSure; $('reset').classList.add('arm'); resetArm = setTimeout(disarmReset, 3000); return; }
-    disarmReset(); stopAll(); abortListen(); stopMic(); if(st.mic === 'on') st.mic = 'off'; st.last = null; store.del('last'); st.run = null; st.viewingLast = false; renderStart(); show('scStart'); openSheet(false); };
+    disarmReset(); stopAll(); abortListen(); stopMic(); if(st.mic === 'on') st.mic = 'off'; st.last = null; store.del('last'); st.hist = []; store.del('hist'); st.run = null; st.viewingLast = false; renderStart(); show('scStart'); openSheet(false); };
 
   // keys: ↑/↓ for up and down, 1 2 3 for how many, R to listen again, Enter to go on, any key claps
   document.addEventListener('keydown', e => {
@@ -2089,7 +2127,7 @@ const STR = {
 
   // for the automatic tests: read-only view of the state and the pure functions
   window.__ur = { st, wave, drawWave, nextMel: () => nextMel(), genUd, genUdBonus, real, genCnt, genSing, genMel, genRh, SONGS, RH, IV_NAME, BEAT, judgeMel, judgeMelFull, melRes, judgeRh, judgeSing, singDev, verdict, voiceOk, word, gameErr, freq, fold, groupsOf, clapTimes,
-    listen: () => listen, ctx: () => ctx, cal: () => cal, master: () => master, playSong: (notes, r, t0) => { let t = audio() + (t0 || .1); notes.forEach((m, i) => { const d = r[i] * QUARTER; piano(m, t, d - .04, .9); t += d; }); return t; }, showResult: rec => { st.viewingLast = false; show('scRes'); renderResult(rec, true); }, detect: (b, r) => detect(b, r, VOICE[0] * .9, VOICE[1] * 1.1), cur, show, micRunning: () => micRunning, gapsToTimes, addClap, endRh, endMel, endSing, finish, QUIET_MS };
+    listen: () => listen, room: () => ({floor: room.floor, gate: hearGate()}), ctx: () => ctx, cal: () => cal, master: () => master, playSong: (notes, r, t0) => { let t = audio() + (t0 || .1); notes.forEach((m, i) => { const d = r[i] * QUARTER; piano(m, t, d - .04, .9); t += d; }); return t; }, showResult: rec => { st.viewingLast = false; show('scRes'); renderResult(rec, true); }, detect: (b, r) => detect(b, r, VOICE[0] * .9, VOICE[1] * 1.1), cur, show, micRunning: () => micRunning, gapsToTimes, addClap, endRh, endMel, endSing, finish, QUIET_MS };
 
   applyTheme(); renderA(); renderStart(); show('scStart');
 })();
