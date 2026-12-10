@@ -1226,7 +1226,7 @@ const STR = {
   const work = {};
   function detect(all, rate, fmin, fmax){
     const N = Math.min(all.length, Math.ceil(rate / fmin) + 2 <= 2048 ? 4096 : 8192), b = all.subarray(all.length - N);
-    let rms = 0; for(let i = 0; i < N; i++) rms += b[i] * b[i]; rms = Math.sqrt(rms / N); if(rms < 0.004) return -1;
+    let rms = 0; for(let i = 0; i < N; i++) rms += b[i] * b[i]; rms = Math.sqrt(rms / N); if(rms < 0.0025) return -1; // Relu (10 dec): a soft voice on some Android phones came in under .004 and was lost; the clarity check below still keeps noise out
     const M = 2 * N; if(work.M !== M){ work.M = M; work.re = new Float64Array(M); work.im = new Float64Array(M); work.nsdf = new Float64Array(N); }
     const re = work.re, im = work.im; re.fill(0); im.fill(0);
     for(let i = 0; i < N; i++) re[i] = b[i];
@@ -1745,12 +1745,16 @@ const STR = {
     fb('mel', '', melHelp(q)); $('melNext').hidden = true; $('melNote').hidden = false; $('melListen').hidden = false; setMicBtn('mel', false);
     later(() => cue(st.run.mel, 'melListen', playMel), 300, 'play'); $('melMic').focus({preventScroll: true}); }
   function startMel(){ const q = cur(st.run.mel); if(!q || q.done || listen) return;
-    clearTimers('play'); if(!q.played) playMel(); else stopAll(); const wait = quietIn(); const n = q.notes.length, limit = 3 + n * 1.15;
+    clearTimers('play'); if(!q.played) playMel(); else stopAll(); const wait = quietIn(); const n = q.notes.length;
+    // Relu (10 dec), o elevă cu Samsung: „rezultatul apare înainte să termin melodia”. The time to sing follows how long the melody lasts
+    // (a child may sing it twice as slowly), not only how many notes it has. Silence still ends it as soon as the singer has finished.
+    const buf = q.rec && recBuf[q.rec], len = buf ? Math.min(q.end || buf.duration, buf.duration) - (buf.off || 0) : q.notes.reduce((a, _, i) => a + (q.r ? q.r[i] * QUARTER : NOTE_S), 0);
+    const limit = Math.max(3 + n * 1.15, 5 + 2.2 * len);
     setMicBtn('mel', true); $('contour').innerHTML = ''; $('melNote').hidden = true; $('melListen').hidden = true; $('melNext').hidden = true; fb('mel', '', STR.mel.note + ' ' + STR.mel.now);
     const from = ctx.currentTime + wait / 1000;
     listen = { kind: 'mel', q, from, t0: from, seg: null, segs: [], pend: [], lastVoice: 0, voiced: 0, nf: fold(q.notes).length,
       tick(now){ const t = now - this.t0; if(t > limit) return endMel();
-        if(this.voiced && now - this.lastVoice > (this.segs.length >= this.nf ? .8 : q.rest || 1.4)) endMel(); },
+        if(this.voiced && now - this.lastVoice > (this.segs.length >= this.nf && t > .5 * len ? .8 : q.rest || 1.4)) endMel(); },
       abort(){ setMicBtn('mel', false); ear('mel', false); $('melNote').hidden = false; $('melListen').hidden = false; fb('mel', '', melHelp(q)); } };
     listen.stopAfter = performance.now() + wait + 700; later(() => goLive('mel'), wait, 'play'); }
   // singing → notes: a run of steady frames is a note; a jump of more than ~70 cents that lasts, or a silence, closes it
