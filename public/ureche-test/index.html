@@ -669,6 +669,46 @@ body.win .cap,body.win .key,body.win .dbg{opacity:1}
 #scStart[data-step="3"] #beginKid span{text-decoration:none}
 #scStart[data-step="1"] .foot{margin-top:auto}
 #scStart[data-step="3"] #beginKid{width:100%;margin-left:0;margin-right:0}
+/* Bucată făcută de fermata/aplica-progres.py din fermata/progres/. Nu se schimbă aici, ci acolo. */
+/* Fermata, ecranul „Progresul tău”. Culorile vin din aplicație: --accent, --ink, --bg, --sheet. */
+.head .fp-btn{margin-left:auto;margin-right:0;color:var(--accent)}
+.head .fp-btn + #openSettings{margin-left:0}
+html.fp-open,html.fp-open body{overflow:hidden}
+.fp{position:fixed;inset:0;z-index:200;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.fp[hidden]{display:none}
+.fp-in{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 22px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.fp-top{display:flex;justify-content:space-between;align-items:center;height:48px;margin-bottom:14px}
+.fp-brand{font:800 20px/1 'Big Shoulders Display',var(--display,system-ui);letter-spacing:.04em;text-transform:uppercase}
+.fp-x{width:48px;height:48px;margin-right:-12px;border:0;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer}
+.fp-kick{font:800 14px/1 'Big Shoulders Display',system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+.fp-h{font:800 clamp(34px,10vw,44px)/.98 'Big Shoulders Display',system-ui;text-transform:uppercase;margin:6px 0 8px;text-wrap:balance}
+.fp-sub{margin:0 0 18px;font-size:16px;line-height:1.45;color:var(--muted)}
+.fp-h3{font:800 20px/1 'Big Shoulders Display',system-ui;letter-spacing:.03em;text-transform:uppercase;margin:30px 0 12px}
+.fp-d{display:block;width:22px;height:22px;border-radius:50%;flex:none;position:relative;background:var(--accent)}
+.fp-d.fp-hf{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.fp-d.fp-hf::after{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--accent)}
+.fp-d.fp-l{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.fp-d.fp-l::after{content:'';position:absolute;inset:8px;border-radius:50%;background:var(--accent)}
+.fp-d.fp-o{background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.fp-days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;max-width:240px}
+.fp-day{display:block;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.fp-day.on{background:var(--accent)}
+.fp-dl{font-size:14px;color:var(--muted);margin:10px 0 0}
+.fp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fp-it{background:var(--sheet);border-radius:14px;padding:12px;display:grid;grid-template-columns:22px 1fr;column-gap:10px;row-gap:2px;align-items:center}
+.fp-it b{font-weight:600;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.fp-it small{grid-column:2;color:var(--muted);font-size:13px}
+.fp-drum{list-style:none;margin:0;padding:0}
+.fp-drum li{display:flex;gap:14px;align-items:flex-start;padding:9px 0}
+.fp-drum li>span{flex:1;min-width:0}
+.fp-drum b{display:block;font-weight:600;font-size:16px;line-height:1.25}
+.fp-drum small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.fp-drum .fp-next b{color:var(--muted);font-weight:500}
+.fp-drum .fp-now b{font-size:18px}
+.fp-drum .fp-more b{color:var(--muted);font-weight:500;font-size:14px;padding-left:36px}
+.fp-bar{display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin-top:8px;overflow:hidden}
+.fp-bar u{display:block;height:100%;background:var(--accent);border-radius:4px}
+@media (prefers-reduced-motion:no-preference){.fp:not([hidden]){animation:fp-in .22s ease-out}@keyframes fp-in{from{opacity:0;transform:translateY(12px)}}}
 </style>
 </head>
 <body>
@@ -2130,6 +2170,207 @@ const STR = {
     listen: () => listen, room: () => ({floor: room.floor, gate: hearGate()}), ctx: () => ctx, cal: () => cal, master: () => master, playSong: (notes, r, t0) => { let t = audio() + (t0 || .1); notes.forEach((m, i) => { const d = r[i] * QUARTER; piano(m, t, d - .04, .9); t += d; }); return t; }, showResult: rec => { st.viewingLast = false; show('scRes'); renderResult(rec, true); }, detect: (b, r) => detect(b, r, VOICE[0] * .9, VOICE[1] * 1.1), cur, show, micRunning: () => micRunning, gapsToTimes, addClap, endRh, endMel, endSing, finish, QUIET_MS };
 
   applyTheme(); renderA(); renderStart(); show('scStart');
+})();
+/* Bucată făcută de fermata/aplica-progres.py din fermata/progres/. Nu se schimbă aici, ci acolo. */
+window.FP_APP = 'ureche';
+/* Citirile pentru ecranul „Progresul tău”: ce știi în fiecare aplicație, din ce ține ea deja în telefon.
+   Se pun în pagină înaintea lui progres.js, de fermata/aplica-progres.py. */
+(function(){
+  'use strict';
+  const W = window.FP_APPS = {};
+  // [right first time, times asked] → how sure; under 3 tries it says nothing yet
+  const rate = s => s && s[1] >= 3 ? s[0] / s[1] : null;
+  const word = v => v === null ? 'puțin exersat' : v >= .8 ? 'sigur' : v >= .5 ? 'aproape' : 'de lucrat';
+  const sure = s => { const v = rate(s); return v !== null && v >= .8; };
+  const item = (n, s) => { const v = rate(s); return {n, v, w: s && s[1] ? word(v) : 'încă neîncercat'}; };
+  const sum = list => list.reduce((a, s) => s ? [a[0] + s[0], a[1] + s[1]] : a, [0, 0]);
+  // the path: levels passed, the one now (with how far in it), the next two, and how many more
+  function drum(A, levels, stage, a, b){
+    const rows = levels.map((n, i) => i < stage ? {n, state: 'done', small: A.passedOn(i)}
+      : i === stage ? {n, state: 'now', small: `Acum, ${a} din ${b}`, bar: b ? Math.min(1, a / b) : 0} : {n, state: 'next'});
+    const shown = rows.slice(0, stage + 3), left = levels.length - shown.length;
+    if(left > 0) shown.push({n: left === 1 ? 'Încă un nivel' : `Încă ${left} niveluri`, state: 'more'});
+    return {title: 'Drumul', rows: shown};
+  }
+  const common = (one, many, un) => ({
+    dayWord: n => 'Ultimele patru săptămâni, ' + (n ? W._cate(n, 'zi de exersat', 'zile de exersat', 'o') : 'încă nicio zi de exersat'),
+    firstDay: 'De azi notăm, zi de zi, cât știi. Peste câteva zile vezi aici cum crești.',
+    then: (d, k) => `Pe ${d} știai ${k}.`,
+    title: (k, tot) => `Știi ${W._cate(k, one, many, un)} din ${tot}`
+  });
+  W._cate = (n, one, many, un) => n === 1 ? (un || 'un') + ' ' + one : n + ' ' + (n % 100 >= 20 || (n > 0 && n % 100 === 0) ? 'de ' : '') + many;
+  const levelOf = (get, n) => Math.max(0, Math.min(n - 1, +get('stage', 0) || 0));
+
+  // ---------- Intervale ----------
+  const SIZE = ['', 'Primă','Secundă','Terță','Cvartă','Cvintă','Sextă','Septimă','Octavă','Nonă','Decimă','Undecimă','Duodecimă','Terțdecimă','Cvartdecimă','Cvintdecimă'];
+  const QN = {P:'perfectă', m:'mică', M:'mare', A:'mărită', d:'micșorată'};
+  const ivName = id => { const s = +id.slice(1); return s > 8 && id[0] === 'P' ? SIZE[s] : SIZE[s] + ' ' + QN[id[0]]; };
+  const IV_SIMPLE = ['P1','m2','M2','m3','M3','P4','P5','m6','M6','m7','M7','P8'], IV_AD = ['A2','d3','A3','d4','A4','d5','A5','d6','A6','d7','d8','A8'], IV_COMP = ['m9','M9','m10','M10','P11','P12','m13','M13','m14','M14','P15'];
+  const IV_NEW = [['P1','P5','P8'], ['P4'], ['m3','M3'], ['m2','M2'], ['m6','M6'], ['m7','M7'], ['A4','d5'], [], IV_AD.filter(x => x !== 'A4' && x !== 'd5'), ['m9','M9','m10','M10'], ['P11','P12'], ['m13','M13','m14','M14','P15'], [], []];
+  const IV_LEVELS = ['Prima, cvinta, octava','Plus cvarta','Terțe mici și mari','Secunde mici și mari','Sexte mici și mari','Septime mici și mari','Tritonul','Intervalele simple','Mărite și micșorate','Nona și decima','Undecima, duodecima','Terțdecima și peste','Intervalele compuse','Maestru'];
+  const IV_ORDER = [...IV_SIMPLE, ...IV_AD, ...IV_COMP];
+  W.intervale = Object.assign(common('interval', 'intervale'), { prefix: 'fv.', name: 'Intervale',
+    read(get){ const A = this, stage = levelOf(get, IV_LEVELS.length), stats = get('stats', {}) || {}, prog = +get('prog', 0) || 0;
+      const open = new Set(IV_NEW.slice(0, stage + 1).flat()); Object.keys(stats).forEach(k => open.add(k));
+      const ids = IV_ORDER.filter(x => open.has(x)), known = IV_ORDER.filter(x => sure(stats[x])).length, count = +get('score', 0) || 0;
+      return {count, known, stage, reset: !count && !stage && !Object.keys(stats).length,
+        title: A.title(known, IV_ORDER.length), grid: {title: 'Ce știi', items: ids.map(x => item(ivName(x), stats[x]))}, list: drum(A, IV_LEVELS, stage, prog, 10)}; } });
+
+  // ---------- Note pe portativ ----------
+  const NN = ['Do','Re','Mi','Fa','Sol','La','Si'];
+  const NOTE_LEVELS = ['Cheia sol, pe portativ','Cheia sol, două octave','Cheia sol, cu alterații','Cheia fa, pe portativ','Cheia fa, două octave','Cheia fa, cu alterații','Amândouă cheile','Amândouă, cu alterații','Cheia sol, avansat','Maestru'];
+  W.note = Object.assign(common('notă', 'note', 'o'), { prefix: 'fn.', name: 'Note pe portativ',
+    read(get){ const A = this, stage = levelOf(get, NOTE_LEVELS.length), nst = get('nst', {}) || {}, prog = +get('prog', 0) || 0;
+      const by = {}; Object.keys(nst).forEach(k => { const m = /^(sol|fa)(-?\d+)$/.exec(k); if(!m) return; const d = ((+m[2] % 7) + 7) % 7, key = m[1] + d; const s = nst[k], b = by[key] || [0, 0]; by[key] = [b[0] + s[0], b[1] + s[1]]; });
+      const clefs = stage >= 3 || Object.keys(by).some(k => k.startsWith('fa')) ? ['sol', 'fa'] : ['sol'];
+      const items = clefs.flatMap(c => NN.map((n, d) => item(`${n}, cheia ${c}`, by[c + d])));
+      const known = ['sol', 'fa'].flatMap(c => NN.map((n, d) => by[c + d])).filter(sure).length, count = +get('score', 0) || 0;
+      return {count, known, stage, reset: !count && !stage && !Object.keys(nst).length,
+        title: A.title(known, 14), grid: {title: 'Ce știi', items}, list: drum(A, NOTE_LEVELS, stage, prog, 10)}; } });
+
+  // ---------- Acorduri ----------
+  const CH = [['M','Major'], ['m','Minor'], ['D7','Septacord de dominantă'], ['M7','Major cu septimă mare'], ['m7','Minor cu septimă mică']];
+  const CH_NEW = [2, 4, 5, 5, 5, 5, 5, 5], INV = ['Stare directă', 'Răsturnarea I', 'Răsturnarea a II-a', 'Răsturnarea a III-a'], INV_NEW = [0, 0, 0, 2, 3, 4, 4, 4];
+  const CH_LEVELS = ['Major și minor','Primele septacorduri','Și septacordul mic','Răsturnarea I','Răsturnarea a II-a','Răsturnarea a III-a','Toate, mai repede','Doar împreună'];
+  W.acorduri = Object.assign(common('acord', 'acorduri'), { prefix: 'fc.', name: 'Acorduri',
+    title: k => `Recunoști ${W._cate(k, 'acord', 'acorduri')} din 5`,
+    read(get){ const A = this, stage = levelOf(get, CH_LEVELS.length), ts = get('tstat', {}) || {}, is = get('istat', {}) || {}, prog = +get('prog', 0) || 0;
+      const types = CH.filter(([k], i) => i < CH_NEW[stage] || ts[k]), invs = INV.filter((n, i) => i < INV_NEW[stage] || is[i]);
+      const known = CH.filter(([k]) => sure(ts[k])).length, count = +get('score', 0) || 0;
+      return {count, known, stage, reset: !count && !stage && !Object.keys(ts).length,
+        title: A.title(known), grid: {title: 'Ce știi', items: [...types.map(([k, n]) => item(n, ts[k])), ...invs.map(n => item(n, is[INV.indexOf(n)]))]},
+        list: drum(A, CH_LEVELS, stage, prog, 10)}; } });
+
+  // ---------- Ritm ----------
+  const RC = [['q','Pătrimi'], ['e','Optimi'], ['rest','Pauza de pătrime'], ['h','Doimi'], ['hd','Doimea cu punct'], ['long','Nota întreagă, pauza de doime'], ['s','Șaisprezecimi'], ['ft','Dactil și anapest'], ['dq','Pătrime cu punct'], ['syn','Sincope'], ['ct','Contratimpi'], ['tie','Legato peste bară'], ['c68','Ritmuri în 6/8'], ['trip','Trioleți']];
+  const R_NEW = [['q','e'], ['rest'], ['h'], ['hd'], ['long'], [], ['s'], ['ft'], ['dq'], ['syn'], ['ct'], ['tie'], ['c68'], ['trip'], []];
+  const RM = [['2/4', 0], ['4/4', 0], ['3/4', 3], ['6/8', 12]];
+  const R_LEVELS = ['Pătrimi și optimi','Pauza de pătrime','Doimea','Măsura de 3/4','Nota întreagă','Recapitulare','Șaisprezecimi','Dactil și anapest','Pătrime cu punct','Sincopa','Pauza de optime','Legato peste bară','Măsura de 6/8','Trioleți','Recapitulare finală'];
+  W.ritm = Object.assign(common('element', 'elemente'), { prefix: 'fr.', name: 'Ritm',
+    read(get){ const A = this, stage = levelOf(get, R_LEVELS.length), stats = get('stats', {}) || {}, prog = +get('prog', 0) || 0;
+      const open = new Set(R_NEW.slice(0, stage + 1).flat());
+      const cats = RC.filter(([k]) => open.has(k) || stats[k]), meters = RM.filter(([m, from]) => stage >= from || stats[m]);
+      const known = [...RC.map(([k]) => stats[k]), ...RM.map(([m]) => stats[m])].filter(sure).length, count = +get('score', 0) || 0;
+      return {count, known, stage, reset: !count && !stage && !Object.keys(stats).length,
+        title: A.title(known, RC.length + RM.length), grid: {title: 'Ce știi', items: [...cats.map(([k, n]) => item(n, stats[k])), ...meters.map(([m]) => item('Măsura de ' + m, stats[m]))]},
+        list: drum(A, R_LEVELS, stage, prog, 10)}; } });
+
+  // ---------- Quiz ----------
+  // FP_QUIZ = for every fact, the level it belongs to (put in by aplica-progres.py from the questions of the app)
+  const Q_LEVELS = ['Notele și portativul','Instrumentele','Compozitori celebri','Durate, ritm și măsură','Epocile muzicii','Orchestra','Evul Mediu și Renașterea','Barocul','Game, tonalități și intervale','Clasicismul','Romantismul','Instrumente din România și din lume','Secolul XX și muzica românească','Acorduri, tempo, nuanțe și forme','Maestru'];
+  W.istorie = Object.assign(common('lucru', 'lucruri'), { prefix: 'fi.', name: 'Quiz muzical',
+    read(get){ const A = this, F = window.FP_QUIZ || [], stage = levelOf(get, Q_LEVELS.length), box = get('box', {}) || {};
+      const per = Q_LEVELS.map(() => [0, 0]); F.forEach((lv, i) => { if(!per[lv]) return; per[lv][1]++; if((box[i] || 0) >= 2) per[lv][0]++; });
+      const known = per.reduce((a, p) => a + p[0], 0), count = +get('score', 0) || 0, goal = Math.min(10, per[stage][1] || 10);
+      const items = Q_LEVELS.map((n, i) => ({n, i})).filter(x => x.i <= stage && per[x.i][1]).map(({n, i}) => ({n, v: per[i][0] / per[i][1], w: `${per[i][0]} din ${per[i][1]}`}));
+      return {count, known, stage, reset: !count && !stage && !Object.keys(box).length,
+        title: A.title(known, F.length), grid: {title: 'Ce știi, pe teme', items}, list: drum(A, Q_LEVELS, stage, Math.min(per[stage][0], goal), goal)}; } });
+
+  // ---------- Ureche: un test, nu un drum; progresul e de la un test la altul ----------
+  const STEPS = ['De antrenat', 'Ai ureche', 'Foarte bună'], PROBES = ['Tare–încet', 'Lung–scurt', 'Sus–jos', 'Câte note', 'Cântă', 'Melodia', 'Ritmul'];
+  const GW = ['De exersat', 'Bine', 'Foarte bine'], GV = [.25, .6, 1];
+  const LUNI = ['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','noi','dec'];
+  const dd = t => { const d = new Date(t); return d.getDate() + ' ' + LUNI[d.getMonth()]; };
+  W.ureche = { prefix: 'fu.', name: 'Ureche', dayFull: 1,
+    dayWord: n => 'Ultimele patru săptămâni, ' + (n ? W._cate(n, 'zi cu test', 'zile cu test', 'o') : 'încă niciun test'),
+    read(get){
+      // every test is kept here (the app itself keeps only the last three)
+      let T = get('fpt', null); const last = get('last', null), hist = get('hist', null) || [];
+      if(!last && !hist.length) T = [];
+      else { T = T || []; [...hist].reverse().concat(last ? [last] : []).forEach(r => { if(r && r.at && !T.some(x => x.at === r.at)) T.push({at: r.at, level: r.level, w: r.w, m: r.m, kid: r.kid}); });
+        T.sort((a, b) => a.at - b.at); if(T.length > 200) T = T.slice(-200); }
+      try{ localStorage.setItem('fu.fpt', JSON.stringify(T)); }catch(e){}
+      const N = T.length, L = T[N - 1], F = T[0];
+      const title = N ? `Ai făcut ${W._cate(N, 'test', 'teste')}` : 'Încă n-ai făcut testul';
+      const sub = !N ? 'Fă testul, apoi vezi aici cum crește urechea de la un test la altul.'
+        : N === 1 ? `Pe ${dd(F.at)} a ieșit „${STEPS[F.level]}”. Refă-l peste o săptămână și vezi aici ce s-a schimbat.`
+        : `Primul test, pe ${dd(F.at)}, a ieșit „${STEPS[F.level]}”. Ultimul, pe ${dd(L.at)}, „${STEPS[L.level]}”.`;
+      const days = {}; T.forEach(r => { const d = new Date(r.at), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); days[k] = (days[k] || 0) + 1; });
+      const items = !L ? [] : PROBES.map((n, i) => { const x = i < 2 ? (L.m || [])[i] : (L.w || [])[i - 2]; return x === null || x === undefined ? {n, v: null, w: 'n-a contat'} : {n, v: GV[x], w: GW[x]}; });
+      const rows = [...T].reverse().map((r, i) => ({n: STEPS[r.level], small: dd(r.at) + (i === 0 ? ', ultimul' : ''), state: 't', v: GV[r.level]}));
+      return {count: N, known: L ? L.level : 0, stage: null, reset: !N, title, sub, days,
+        grid: {title: 'La ultimul test', items}, list: {title: 'Testele tale', rows}}; } };
+})();
+
+/* Fermata, ecranul „Progresul tău” (Relu, 11 dec 2026).
+   O singură piesă pentru Note, Quiz, Intervale, Acorduri, Ritm și Ureche. Se schimbă aici, apoi:  python3 fermata/aplica-progres.py
+   Citește doar ce ține aplicația deja în telefon (localStorage) și adaugă un jurnal pe zile, tot în telefon, nimic trimis nicăieri.
+   Fiecare aplicație are aici o „citire” (FP_APPS), care spune ce știi, din ce se știe deja. */
+(function(){
+  'use strict';
+  const APP = window.FP_APP, A = (window.FP_APPS || {})[APP]; if(!A) return;
+  const P = A.prefix;
+  const get = (k, d) => { try{ const v = localStorage.getItem(P + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } };
+  const put = (k, v) => { try{ localStorage.setItem(P + k, JSON.stringify(v)); }catch(e){} };
+  const LUNI = ['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','noi','dec'];
+  const dayOf = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const nice = k => { const [y, m, d] = k.split('-').map(Number); return d + ' ' + LUNI[m - 1]; };
+  const today = () => dayOf(Date.now());
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  // „un interval”, „6 intervale”, „46 de lucruri”
+  const cate = (n, one, many, un) => n === 1 ? (un || 'un') + ' ' + one : n + ' ' + (n % 100 >= 20 || (n > 0 && n % 100 === 0) ? 'de ' : '') + many;
+
+  // ---------- the diary: one entry per day, kept only on the phone ----------
+  // d[day] = {r: right answers that day (or tests, at Ureche), k: how many things were known that evening}; s[level] = day it was passed
+  function sample(){
+    const J = get('fpj', null) || {d: {}, s: {}, ls: null, st: null};
+    const now = A.read(get), t = today();
+    if(now.reset){ J.d = {}; J.s = {}; }
+    const e = J.d[t] || (J.d[t] = {r: 0, k: 0});
+    const sc = now.count;
+    if(J.ls !== null && sc > J.ls) e.r += sc - J.ls;
+    J.ls = sc; e.k = now.known;
+    if(now.stage != null){ if(J.st !== null && now.stage > J.st) for(let i = J.st; i < now.stage; i++) J.s[i] = t; J.st = now.stage; }
+    const keys = Object.keys(J.d).sort(); while(keys.length > 400) delete J.d[keys.shift()];
+    put('fpj', J); return {J, now};
+  }
+
+  // ---------- drawing ----------
+  const disc = v => `<i class="fp-d ${v === null || v === undefined ? 'fp-o' : v >= .8 ? 'fp-f' : v >= .5 ? 'fp-hf' : 'fp-l'}" aria-hidden="true"></i>`;
+  function days(J, own){
+    const out = [], base = new Date(); let act = 0;
+    for(let i = 27; i >= 0; i--){ const d = new Date(base); d.setDate(d.getDate() - i); const k = dayOf(d), r = own ? own[k] || 0 : J.d[k] ? J.d[k].r : 0; if(r) act++;
+      out.push(`<i class="fp-day${r ? ' on' : ''}"${r ? ` style="opacity:${Math.min(1, .35 + r / (A.dayFull || 40)).toFixed(2)}"` : ''}></i>`); }
+    return `<div class="fp-days" aria-hidden="true">${out.join('')}</div><p class="fp-dl">${A.dayWord(act)}</p>`;
+  }
+  // what you knew about a month ago: the oldest day in the last 30 that is not today
+  function before(J, known){
+    const lim = dayOf(Date.now() - 30 * 864e5), t = today(), k = Object.keys(J.d).sort().filter(x => x >= lim && x < t)[0];
+    if(!k) return A.firstDay;
+    return A.then(nice(k), J.d[k].k, known);
+  }
+  function render(){
+    const {J, now} = sample();
+    let h = `<p class="fp-kick">${A.kick || 'Progresul tău'}</p><h2 class="fp-h" id="fpTitle">${now.title}</h2><p class="fp-sub">${now.sub || before(J, now.known)}</p>${days(J, now.days)}`;
+    if(now.grid && now.grid.items.length) h += `<h3 class="fp-h3">${now.grid.title}</h3><div class="fp-grid">` + now.grid.items.map(x =>
+      `<div class="fp-it">${disc(x.v)}<b>${esc(x.n)}</b><small>${esc(x.w)}</small></div>`).join('') + '</div>';
+    if(now.list && now.list.rows.length) h += `<h3 class="fp-h3">${now.list.title}</h3><ol class="fp-drum">` + now.list.rows.map(x =>
+      `<li class="fp-${x.state || 'next'}">${x.state === 'more' ? '' : disc(x.state === 'done' ? 1 : x.state === 'now' ? .6 : x.v === undefined ? null : x.v)}<span><b>${esc(x.n)}</b>${x.small ? `<small>${esc(x.small)}</small>` : ''}${x.bar !== undefined ? `<em class="fp-bar" role="progressbar" aria-label="Progres în nivel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(x.bar * 100)}"><u style="width:${Math.round(x.bar * 100)}%"></u></em>` : ''}</span></li>`).join('') + '</ol>';
+    body.innerHTML = h;
+  }
+  // the levels already passed get the day they were passed, when we saw it
+  A.passedOn = i => { const J = get('fpj', null); return J && J.s[i] ? 'Trecut pe ' + nice(J.s[i]) : 'Trecut'; };
+  A.cate = cate;
+
+  // ---------- the screen ----------
+  const ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="17.5" r="2.2"/><circle cx="12" cy="14" r="2.9"/><circle cx="19" cy="9.5" r="3.6"/></svg>';
+  const btn = document.createElement('button'); btn.className = 'icon-btn fp-btn'; btn.id = 'openProgres'; btn.type = 'button'; btn.setAttribute('aria-label', 'Progresul tău'); btn.innerHTML = ICON;
+  const set = document.getElementById('openSettings'); if(!set) return; set.parentNode.insertBefore(btn, set);
+  const box = document.createElement('section'); box.className = 'fp'; box.id = 'fpSheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'fpTitle'); box.hidden = true;
+  box.innerHTML = `<div class="fp-in"><div class="fp-top"><span class="fp-brand">${esc(A.name)}</span><button class="fp-x" type="button" aria-label="Închide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="fp-body"></div></div>`;
+  document.body.appendChild(box);
+  const body = box.querySelector('.fp-body'), x = box.querySelector('.fp-x');
+  function open(o){ box.hidden = !o; document.documentElement.classList.toggle('fp-open', o); if(o){ render(); box.scrollTop = 0; x.focus({preventScroll: true}); } else btn.focus({preventScroll: true}); }
+  btn.onclick = () => open(true); x.onclick = () => open(false);
+  // while it is open, the keys belong to it: 1, 2, 3 or Enter must not answer the question behind it
+  document.addEventListener('keydown', e => { if(box.hidden) return; if(e.key === 'Escape'){ e.preventDefault(); open(false); }
+    if(e.key === 'Tab'){ e.preventDefault(); x.focus(); } e.stopPropagation(); }, true);
+  // note what changed after every answer
+  const later = () => setTimeout(sample, 60);
+  document.addEventListener('click', later, true); document.addEventListener('keyup', later, true);
+  document.addEventListener('visibilitychange', () => { if(document.hidden) sample(); });
+  sample();
+  window.__fp = {sample, open, render};
 })();
 </script>
 </body>
