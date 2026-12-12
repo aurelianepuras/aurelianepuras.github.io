@@ -158,6 +158,13 @@ details.lic-more > summary::-webkit-details-marker{display:none}
 details.lic-more[open] > summary{color:var(--muted)}
 details.lic-more .pro{margin-top:6px}
 
+/* Relu (12 dec 2026): în Safari pe iPhone bara de jos plutește peste pagină și acoperea „Mai departe”; facem loc deasupra ei (doar în browser, nu în aplicația din magazin) */
+html.ios-bara .app{padding-bottom:calc(16px + env(safe-area-inset-bottom) + 64px)}
+html.ios-bara .stage > .staff{max-height:100px}
+html.ios-bara,html.ios-bara body{height:auto;min-height:100%}
+/* Relu (12 dec 2026): cât se aude întrebarea, variantele așteaptă */
+body.asculta .key:not(.ok){pointer-events:none;opacity:.55}
+
 /* Acordor. Se pune după familie.css. */
 
 /* A1 · „Pornește microfonul” e singurul lucru de făcut la început. Îl facem butonul mare, în accent,

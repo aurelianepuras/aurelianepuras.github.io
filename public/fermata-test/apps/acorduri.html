@@ -236,6 +236,13 @@ details.lic-more > summary::-webkit-details-marker{display:none}
 details.lic-more[open] > summary{color:var(--muted)}
 details.lic-more .pro{margin-top:6px}
 
+/* Relu (12 dec 2026): în Safari pe iPhone bara de jos plutește peste pagină și acoperea „Mai departe”; facem loc deasupra ei (doar în browser, nu în aplicația din magazin) */
+html.ios-bara .app{padding-bottom:calc(16px + env(safe-area-inset-bottom) + 64px)}
+html.ios-bara .stage > .staff{max-height:100px}
+html.ios-bara,html.ios-bara body{height:auto;min-height:100%}
+/* Relu (12 dec 2026): cât se aude întrebarea, variantele așteaptă */
+body.asculta .key:not(.ok){pointer-events:none;opacity:.55}
+
 /* P6 · Întrebarea ca afiș, ca la Ureche. Mare, în literele de titlu, la stânga.
    Se pune peste familie.css la Note, Quiz, Intervale, Acorduri, Ritm. */
 .tag{text-align:left;font:700 13px/20px var(--body);letter-spacing:.14em}
@@ -319,6 +326,10 @@ body.win .sheet,body.win .scrim,body.win .menu,body.win .fp,body.win #fxLevel{--
 :root[data-theme="night"] body.win :focus-visible,:root[data-theme="dark"] body.win :focus-visible{outline-color:#F2F4F5}
 @media (prefers-reduced-motion:reduce){body{transition:none}}
 
+/* Relu (12 dec 2026): nivelul nou acoperă tot ecranul, ca să nu încalece portativul */
+body.win #fxLevel.show{background:var(--w-bg)}
+body.win #fxLevel .card{background:transparent;box-shadow:none;color:var(--w-on)}
+
 </style><!--/FAMILIE--></head>
 <body>
 <div id="fx" aria-hidden="true"></div>
@@ -367,7 +378,7 @@ body.win .sheet,body.win .scrim,body.win .menu,body.win .fp,body.win #fxLevel{--
   <div class="set"><span id="accLbl">Acorduri cu diezi și bemoli</span><button class="toggle" id="acc" role="switch" aria-labelledby="accLbl" aria-checked="true"></button></div>
   <p class="pro">Cât de des ai recunoscut din prima (procentul apare după 3 întrebări):</p>
   <div class="stats" id="stats"></div>
-    <p class="pro">Auzi acordul întâi notă cu notă, de jos în sus sau de sus în jos, apoi împreună. Spui ce fel de acord e și ce notă e la bas: starea directă sau răsturnarea. Notele apar pe portativ după răspuns. Acordurile pe care le greșești revin mai des.</p>
+    <p class="pro">Auzi acordul notă cu notă, de jos în sus sau de sus în jos, iar după răspunsul bun îl auzi împreună. Spui ce fel de acord e și ce notă e la bas: starea directă sau răsturnarea. Notele apar pe portativ după răspuns. Acordurile pe care le greșești revin mai des.</p>
   <p class="pro">Răsturnarea spune ce notă e la bas. La răsturnarea I e terța, la a II-a cvinta, la a III-a septima.</p>
   <button class="reset" id="reset">Ia-o de la capăt (scor, record și niveluri)</button>
   <details class="lic-more"><summary>Despre aplicație și licențe</summary><p class="pro lic">Pian: Salamander Grand Piano V3, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>; sunetele au fost tăiate, transpuse și egalizate. Pachetul @audio-samples/piano-mp3-velocity8, MIT. Fonturi: Big Shoulders Display și Work Sans, SIL Open Font License 1.1. <a id="privacy" href="#" target="_blank" rel="noopener">Confidențialitate</a></p></details>
@@ -618,9 +629,11 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address de
   // the notes one by one from the bass up, a short silence, then the chord; on „Maestru” only the chord
   function play(ms, onlyChord, dir){ const t = audio()+0.08; const gap = fast() ? 0.45 : 0.8; stopAll(); const L = $('listen'); L.classList.add('playing'); clearTimeout(playTimer);
     const vol = ms.length === 4 ? 0.72 : 0.85; let tc = t;
-    if(!onlyChord){ (dir==='down' ? ms.slice().reverse() : ms).forEach((m,k) => note(m, t + k*gap, gap+0.15, 1)); tc = t + ms.length*gap + 0.45; }
-    ms.forEach(m => note(m, tc, 2.6, vol));
-    playTimer = setTimeout(() => L.classList.remove('playing'), (tc - t + 2.9)*1000); }
+    // onlyChord: true = doar împreună, 'rand' = doar pe rând (întrebarea, Relu 12 dec 2026), false = pe rând, apoi împreună
+    if(onlyChord !== true){ (dir==='down' ? ms.slice().reverse() : ms).forEach((m,k) => note(m, t + k*gap, gap+0.15, 1)); tc = t + ms.length*gap + 0.45; }
+    if(onlyChord !== 'rand') ms.forEach(m => note(m, tc, 2.6, vol));
+    window.FermataBusy && FermataBusy.set(onlyChord === true ? 900 : ((ms.length-1)*gap + 0.6)*1000);
+    playTimer = setTimeout(() => L.classList.remove('playing'), (onlyChord === 'rand' ? tc - t : tc - t + 2.9)*1000); }
   function fanfare(){ const t = audio(); stopAll(); [60,64,67,72].forEach((m,i) => note(m, t+0.1+i*0.12, i===3 ? 1.6 : 0.9)); }
   const msOf = c => c.v.notes.map(n => n.m);
   // what another answer would have sounded like, on the same root, near the same bass
@@ -638,7 +651,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address de
   function drawDir(){ if(!dbag.length){ for(let k=0;k<300;k++){ const cand = shuffle(['up','up','up','up','down','down','down','down']), all = dHist.concat(cand);
       if(all.every((x,i) => i<3 || !(x===all[i-1] && x===all[i-2] && x===all[i-3]))){ dbag = cand; break; } } if(!dbag.length) dbag = ['up','down','down','up','up','down','up','down']; }
     const x = dbag.shift(); dHist = dHist.concat(x).slice(-3); return x; }
-  const DIR = {up:'De jos în sus, apoi împreună', down:'De sus în jos, apoi împreună'};
+  const DIR = {up:'De jos în sus', down:'De sus în jos'};
   // which chord next: a missed one comes back two or three questions later; weaker ones more often; never the same twice, never four of a kind in a row
   function pickKey(){
     const s = spec(), list = combos(s), last = st.cur && st.cur.key;
@@ -675,7 +688,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address de
     keys.forEach((b,k) => { const o = opts[k]; b.hidden = o===undefined; if(o===undefined) return; b.className='key'; b.dataset.key = o; b.dataset.ok = o===key ? '1' : ''; setKey(b, o); });
     $('next').hidden = true; $('keys').hidden = !st.started;
     FX.enter([$('staff'), $('q'), ...(st.started ? keys.filter(b => !b.hidden) : [])]);
-    if(st.started) after(250, () => play(msOf(st.cur), together(), st.cur.dir));
+    if(st.started) after(250, () => play(msOf(st.cur), together() || 'rand', st.cur.dir));
   }
   // first answer only: was the kind right? was the position right (only if the question asked it)?
   function tally(chosen, c){ const [t, i] = chosen.split('|'), add = (o, k, ok) => { const q = o[k] || [0,0]; q[1]++; if(ok) q[0]++; o[k] = q; };
@@ -684,6 +697,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address de
     // Relu (11 dec 2026): the „ta-daa” of Ureche on every right answer (app/lucru/5-cod/10-pornire.js, bravo); what the app plays comes right after it
   function tadaa(){ const t = audio() + .03; note(79, t, .25, .45); [72, 76, 79, 84].forEach(m => note(m, t + .14, .9, .3)); }
   function answer(btn){
+    if(window.FermataBusy && FermataBusy.on()) return; // Relu (12 dec 2026): nu răspunzi până nu se termină sunetul
     if(st.lock || btn.classList.contains('no')) return;
     const c = st.cur, T = TYPES[c.t], I = invOf(c.t)[c.inv], s = st.stats[c.key] || [0,0];
     if(st.tries === 0) tally(btn.dataset.key, c);
@@ -707,7 +721,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address de
       $('live').textContent = `Corect: ${T.n} pe ${root}, ${I[0]}: ${notes}`;
       $('next').firstChild.textContent = st.levelUp ? 'Nivelul următor ' : 'Mai departe ';
       $('next').hidden = false; $('next').focus({preventScroll:true});
-      cancelLater(); if(big){ fanfare(); after(1300, () => play(msOf(c), false, c.dir)); } else { tadaa(); after(1100, () => play(msOf(c), false, c.dir)); }
+      cancelLater(); play(msOf(c), true, c.dir); window.FermataWin && FermataWin.after(1300); after(1300, big ? fanfare : tadaa); // Relu (12 dec 2026): pe rând la întrebare, împreună după răspunsul bun, apoi ta-da
       renderScore(); renderMode(); FX.flame($('flame'), st.streak);
       FX.play(btn, 'fx-shine'); FX.from(btn, 14, 80); FX.play($('score'), 'fx-bump'); if(k) FX.play($('streak'), 'fx-bump');
       if(guided() && !st.tries) FX.play($('bar'), 'fx-glow');
@@ -721,7 +735,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address de
       const [a, i] = label(btn.dataset.key, spec()), wt = btn.dataset.key.split('|')[0];
       const wi = +btn.dataset.key.split('|')[1];
       $('why').innerHTML = `Ai ales <b>${lc(a + (i ? ', ' + i : ''))}</b>. Așa sună un ${kind(wt)}${i ? ' în ' + lc(invOf(wt)[wi][0]) : ''}. Apoi auzi iar acordul cântat. Ascultă și încearcă.`;
-      cancelLater(); play(msFor(btn.dataset.key, c), together(), c.dir); after(together() ? 3400 : 6600, () => { if(!st.lock && st.cur === c) play(msOf(c), together(), c.dir); });
+      cancelLater(); play(msFor(btn.dataset.key, c), together() || 'rand', c.dir); after(together() ? 3400 : 4400, () => { if(!st.lock && st.cur === c) play(msOf(c), together() || 'rand', c.dir); });
       $('live').textContent = 'Nu e acesta, mai încearcă';
       if(navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate([20,40,20]);
     }
@@ -744,7 +758,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address de
     next();
   }
   $('next').onclick = goOn;
-  $('listen').onclick = () => { if(!st.started){ $('start').click(); return; } if(st.cur){ cancelLater(); play(msOf(st.cur), together() && !st.lock, st.cur.dir); } };
+  $('listen').onclick = () => { if(!st.started){ $('start').click(); return; } if(st.cur){ cancelLater(); play(msOf(st.cur), st.lock ? false : (together() || 'rand'), st.cur.dir); } };
 
   function renderScore(){ $('score').textContent = st.score; $('streak').textContent = st.streak; $('best').textContent = st.best;
     $('path').hidden = !guided();
@@ -792,50 +806,13 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address de
   $('start').onclick = async () => {
     audio(); $('startLbl').textContent = 'Se încarcă…'; $('start').disabled = true;
     await loadPiano(); st.started = true; $('start').hidden = true; $('keys').hidden = false; FX.enter(keys.filter(b => !b.hidden));
-    $('why').textContent = 'Ascultă, apoi alege.'; play(msOf(st.cur), together(), st.cur.dir); keys.find(k => !k.hidden)?.focus({preventScroll:true});
+    $('why').textContent = 'Ascultă, apoi alege.'; play(msOf(st.cur), together() || 'rand', st.cur.dir); keys.find(k => !k.hidden)?.focus({preventScroll:true});
   };
   applyTheme(); renderScore(); renderMode(); next();
   $('keys').hidden = true; $('why').textContent = 'Dă volumul tare și scoate telefonul de pe silențios.';
 })();
 </script>
-<!--RASPUNS-BUN--><script>
-/* Răspunsul bun ca la Ureche (Relu, 11 dec 2026: „Aplică logica asta”).
-   Când un răspuns e bun, tot ecranul se face în culoarea aplicației și cade confetti în aceeași culoare, ca în Ureche.
-   Confetti e copiat întocmai din app/lucru/5-cod/10-pornire.js (confetti2). Fără scântei din buton, ca în Ureche.
-   Se pune de fermata/aplica-animatii.py. */
-(function(){
-  'use strict';
-  if(!window.FX) return;
-  const $ = id => document.getElementById(id);
-  const rnd = n => Math.floor(Math.random() * n);
-  const shuffle = a => { a = [...a]; for(let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  function confetti2(){ if(FX.calm()) return; const fx = $('fx'); if(!fx) return; const w = innerWidth, h = innerHeight, R = (a, b) => a + Math.random() * (b - a), cs = getComputedStyle(document.documentElement);
-    const WIN = document.body.classList.contains('win') && document.documentElement.dataset.theme !== 'night', COL = WIN ? [cs.getPropertyValue('--on-accent')] : shuffle(['--accent', '--accent', '--ink', '--muted']).slice(0, 2 + rnd(3)).map(v => cs.getPropertyValue(v));
-    const mode = rnd(6), n = Math.round(R(40, 105)) * (mode === 5 ? .5 : 1), size = R(.7, 1.2), speed = R(.8, 1.45), round = Math.random() * .7, strips = Math.random() * .4, side = rnd(2), ox = R(.2, .8) * w, oy = R(.3, .6) * h;
-    const tr = (p, r) => `translate(${p[0]}px,${p[1]}px) rotate(${r}deg)`;
-    for(let i = 0; i < n; i++){ const p = document.createElement('i'), isRound = Math.random() < round, s = R(5, 11) * size * (mode === 5 ? 1.3 : 1); if(isRound) p.className = 'c';
-      p.style.width = s + 'px'; p.style.height = (isRound ? s : Math.random() < strips ? s * .3 : s * .6) + 'px'; p.style.background = COL[rnd(COL.length)]; fx.appendChild(p);
-      let a, b, c, launch = false, dur, delay;
-      if(mode === 0 || mode === 5){ const x = R(0, w), sw = mode ? 90 : 60; a = [x, R(-.25, 0) * h - 20]; b = [x + R(-sw, sw), h * .5]; c = [x + R(-sw, sw), h + 30]; dur = mode ? R(5000, 8000) : R(3200, 5400); delay = R(0, mode ? 1500 : 700); }
-      else if(mode === 1){ const ang = R(0, 6.283), d = R(60, Math.max(w, h) * .6); a = [ox, oy]; b = [ox + Math.cos(ang) * d, oy + Math.sin(ang) * d * .8 - 40]; c = [b[0] + R(-50, 50), h + 30]; launch = true; dur = R(2600, 4600); delay = R(0, 120); }
-      else if(mode === 2){ const from = i % 2; a = [from ? w + 10 : -10, h * R(.75, 1)]; b = [from ? w - R(.1, .9) * w : R(.1, .9) * w, R(.05, .55) * h]; c = [b[0] + R(-70, 70), h + 30]; launch = true; dur = R(3000, 5000); delay = R(0, 300); }
-      else if(mode === 3){ a = [side ? w + 20 : -20, R(-.2, .7) * h]; c = [side ? -40 : w + 40, a[1] + R(.3, .9) * h]; b = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + R(-40, 40)]; dur = R(2800, 5200); delay = R(0, 1200); }
-      else { a = [ox, h + 10]; b = [ox + R(-.5, .5) * w, R(.05, .5) * h]; c = [b[0] + (b[0] - ox) * .4, h + 30]; launch = true; dur = R(3000, 4800); delay = R(0, 500); }
-      const rot = R(-900, 900), o = R(.28, .55);
-      p.animate([{transform: tr(a, 0), opacity: o, easing: launch ? 'cubic-bezier(.1,.75,.3,1)' : 'linear'}, {transform: tr(b, rot / 2), opacity: o, offset: launch ? R(.22, .35) : .5, easing: launch ? 'cubic-bezier(.45,0,.9,.6)' : 'linear'}, {transform: tr(c, rot), opacity: o * .8}],
-        {duration: dur * speed, delay, fill: 'backwards'}).onfinish = () => p.remove(); } }
-
-  FX.from = () => {}; // Ureche: no sparks out of the button
-  let on = false;
-  // a right answer = a visible answer button marked „ok”; the next question takes the mark away
-  let pend = 0; /* the confetti waiting to fall, and the ones already falling, go away with the right answer */
-  function fxOff(){ const fx = document.getElementById('fx'); if(!fx) return; [...fx.children].forEach(p => { if(p.dataset.off) return; p.dataset.off = 1; try { p.animate([{opacity: 0}], {duration: 220, fill: 'forwards'}); } catch(e){} setTimeout(() => p.remove(), 260); }); }
-  function check(){ const ok = [...document.querySelectorAll('.key.ok')].some(b => b.offsetParent !== null);
-    if(ok === on) return; on = ok; document.body.classList.toggle('win', on); clearTimeout(pend); if(on) pend = setTimeout(confetti2, 140); else fxOff(); }
-  const root = document.querySelector('.app') || document.body;
-  new MutationObserver(check).observe(root, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden']});
-})();
-</script><!--/RASPUNS-BUN--><!--PROGRES--><style id="fermata-progres">
+<!--PROGRES--><style id="fermata-progres">
 /* Fermata, ecranul „Progresul tău”. Culorile vin din aplicație: --accent, --ink, --bg, --sheet. */
 .head .fp-btn{margin-left:auto;margin-right:0;color:var(--accent)}
 /* Direcția B (Relu, 11 dec 2026): cuvântul „Progres” lângă cele trei buline, ca să nu pară „mai multe opțiuni” */
@@ -1083,5 +1060,51 @@ body.win .head .fp-btn{color:var(--on-accent)}
   sample();
   window.__fp = {sample, open, render};
 })();
-</script><!--/PROGRES--></body>
+</script><!--/PROGRES--><!--RASPUNS-BUN--><script>
+/* Relu (12 dec 2026): la niciun exercițiu nu răspunzi până nu se termină sunetul; aplicația spune cât cu FermataBusy.set(ms) */
+window.FermataBusy = (() => { let until = 0, tm = 0; const cls = on => document.body && document.body.classList.toggle('asculta', on);
+  return { set(ms){ until = Date.now() + ms; cls(true); clearTimeout(tm); tm = setTimeout(() => cls(false), ms); }, on(){ return Date.now() < until; } }; })();
+/* Relu (12 dec 2026): Safari pe iPhone, cu bara de jos peste pagină; aplicația din magazin (Capacitor) și cea pusă pe ecranul principal nu au bara */
+if(/iP(hone|od)/.test(navigator.userAgent) && !window.Capacitor && !navigator.standalone) document.documentElement.classList.add('ios-bara');
+/* Răspunsul bun ca la Ureche (Relu, 11 dec 2026: „Aplică logica asta”).
+   Când un răspuns e bun, tot ecranul se face în culoarea aplicației și cade confetti în aceeași culoare, ca în Ureche.
+   Confetti e copiat întocmai din app/lucru/5-cod/10-pornire.js (confetti2). Fără scântei din buton, ca în Ureche.
+   Se pune de fermata/aplica-animatii.py. */
+(function(){
+  'use strict';
+  if(!window.FX) return;
+  const $ = id => document.getElementById(id);
+  const rnd = n => Math.floor(Math.random() * n);
+  const shuffle = a => { a = [...a]; for(let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function confetti2(){ if(FX.calm()) return; const fx = $('fx'); if(!fx) return; const w = innerWidth, h = innerHeight, R = (a, b) => a + Math.random() * (b - a), cs = getComputedStyle(document.documentElement);
+    const WIN = document.body.classList.contains('win') && document.documentElement.dataset.theme !== 'night', COL = WIN ? [cs.getPropertyValue('--on-accent')] : shuffle(['--accent', '--accent', '--ink', '--muted']).slice(0, 2 + rnd(3)).map(v => cs.getPropertyValue(v));
+    const mode = rnd(6), n = Math.round(R(40, 105)) * (mode === 5 ? .5 : 1), size = R(.7, 1.2), speed = R(.8, 1.45), round = Math.random() * .7, strips = Math.random() * .4, side = rnd(2), ox = R(.2, .8) * w, oy = R(.3, .6) * h;
+    const tr = (p, r) => `translate(${p[0]}px,${p[1]}px) rotate(${r}deg)`;
+    for(let i = 0; i < n; i++){ const p = document.createElement('i'), isRound = Math.random() < round, s = R(5, 11) * size * (mode === 5 ? 1.3 : 1); if(isRound) p.className = 'c';
+      p.style.width = s + 'px'; p.style.height = (isRound ? s : Math.random() < strips ? s * .3 : s * .6) + 'px'; p.style.background = COL[rnd(COL.length)]; fx.appendChild(p);
+      let a, b, c, launch = false, dur, delay;
+      if(mode === 0 || mode === 5){ const x = R(0, w), sw = mode ? 90 : 60; a = [x, R(-.25, 0) * h - 20]; b = [x + R(-sw, sw), h * .5]; c = [x + R(-sw, sw), h + 30]; dur = mode ? R(5000, 8000) : R(3200, 5400); delay = R(0, mode ? 1500 : 700); }
+      else if(mode === 1){ const ang = R(0, 6.283), d = R(60, Math.max(w, h) * .6); a = [ox, oy]; b = [ox + Math.cos(ang) * d, oy + Math.sin(ang) * d * .8 - 40]; c = [b[0] + R(-50, 50), h + 30]; launch = true; dur = R(2600, 4600); delay = R(0, 120); }
+      else if(mode === 2){ const from = i % 2; a = [from ? w + 10 : -10, h * R(.75, 1)]; b = [from ? w - R(.1, .9) * w : R(.1, .9) * w, R(.05, .55) * h]; c = [b[0] + R(-70, 70), h + 30]; launch = true; dur = R(3000, 5000); delay = R(0, 300); }
+      else if(mode === 3){ a = [side ? w + 20 : -20, R(-.2, .7) * h]; c = [side ? -40 : w + 40, a[1] + R(.3, .9) * h]; b = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + R(-40, 40)]; dur = R(2800, 5200); delay = R(0, 1200); }
+      else { a = [ox, h + 10]; b = [ox + R(-.5, .5) * w, R(.05, .5) * h]; c = [b[0] + (b[0] - ox) * .4, h + 30]; launch = true; dur = R(3000, 4800); delay = R(0, 500); }
+      const rot = R(-900, 900), o = R(.28, .55);
+      p.animate([{transform: tr(a, 0), opacity: o, easing: launch ? 'cubic-bezier(.1,.75,.3,1)' : 'linear'}, {transform: tr(b, rot / 2), opacity: o, offset: launch ? R(.22, .35) : .5, easing: launch ? 'cubic-bezier(.45,0,.9,.6)' : 'linear'}, {transform: tr(c, rot), opacity: o * .8}],
+        {duration: dur * speed, delay, fill: 'backwards'}).onfinish = () => p.remove(); } }
+
+  FX.from = () => {}; // Ureche: no sparks out of the button
+  let on = false;
+  // a right answer = a visible answer button marked „ok”; the next question takes the mark away
+  let pend = 0; /* the confetti waiting to fall, and the ones already falling, go away with the right answer */
+  function fxOff(){ const fx = document.getElementById('fx'); if(!fx) return; [...fx.children].forEach(p => { if(p.dataset.off) return; p.dataset.off = 1; try { p.animate([{opacity: 0}], {duration: 220, fill: 'forwards'}); } catch(e){} setTimeout(() => p.remove(), 260); }); }
+  // Relu (12 dec 2026): întâi se aude nota, apoi intră ecranul cu ta-da; aplicația cere așteptarea cu FermataWin.after(ms)
+  let holdUntil = 0, holdT = 0;
+  window.FermataWin = { after(ms){ holdUntil = Date.now() + ms; clearTimeout(holdT); holdT = setTimeout(check, ms + 5); } };
+  function check(){ const ok = [...document.querySelectorAll('.key.ok')].some(b => b.offsetParent !== null);
+    if(ok && !on && Date.now() < holdUntil) return;
+    if(ok === on) return; on = ok; document.body.classList.toggle('win', on); clearTimeout(pend); if(on) pend = setTimeout(confetti2, 140); else fxOff(); }
+  const root = document.querySelector('.app') || document.body;
+  new MutationObserver(check).observe(root, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden']});
+})();
+</script><!--/RASPUNS-BUN--></body>
 </html>

@@ -214,6 +214,13 @@ details.lic-more > summary::-webkit-details-marker{display:none}
 details.lic-more[open] > summary{color:var(--muted)}
 details.lic-more .pro{margin-top:6px}
 
+/* Relu (12 dec 2026): în Safari pe iPhone bara de jos plutește peste pagină și acoperea „Mai departe”; facem loc deasupra ei (doar în browser, nu în aplicația din magazin) */
+html.ios-bara .app{padding-bottom:calc(16px + env(safe-area-inset-bottom) + 64px)}
+html.ios-bara .stage > .staff{max-height:100px}
+html.ios-bara,html.ios-bara body{height:auto;min-height:100%}
+/* Relu (12 dec 2026): cât se aude întrebarea, variantele așteaptă */
+body.asculta .key:not(.ok){pointer-events:none;opacity:.55}
+
 /* P6 · Întrebarea ca afiș, ca la Ureche. Mare, în literele de titlu, la stânga.
    Se pune peste familie.css la Note, Quiz, Intervale, Acorduri, Ritm. */
 .tag{text-align:left;font:700 13px/20px var(--body);letter-spacing:.14em}
@@ -299,6 +306,10 @@ body.win .sheet,body.win .scrim,body.win .menu,body.win .fp,body.win #fxLevel{--
 :root[data-theme="night"] body.win :focus-visible,:root[data-theme="dark"] body.win :focus-visible{outline-color:#F2F4F5}
 @media (prefers-reduced-motion:reduce){body{transition:none}}
 
+/* Relu (12 dec 2026): nivelul nou acoperă tot ecranul, ca să nu încalece portativul */
+body.win #fxLevel.show{background:var(--w-bg)}
+body.win #fxLevel .card{background:transparent;box-shadow:none;color:var(--w-on)}
+
 </style><!--/FAMILIE--></head>
 <body>
 <div id="fx" aria-hidden="true"></div>
@@ -348,7 +359,7 @@ body.win .sheet,body.win .scrim,body.win .menu,body.win .fp,body.win #fxLevel{--
   <div class="set"><span id="fixLbl">Pornește mereu de la Do</span><button class="toggle" id="fix" role="switch" aria-labelledby="fixLbl" aria-checked="false"></button></div>
   <p class="pro">Cât de des ai recunoscut fiecare interval din prima:</p>
   <div class="stats" id="stats"></div>
-  <p class="pro">Notele sunt în cheia sol: intervalele simple în octava întâi, de la Do la Do; cele compuse urcă până la Do din octava a treia. Le auzi întâi pe rând, apoi împreună. Mărite și micșorate sună ca alte intervale, de aceea le vezi scrise: numele vine din scriere. „Pornește mereu de la Do” se aplică intervalelor mici, mari și perfecte. Intervalele pe care le greșești revin mai des.</p>
+  <p class="pro">Notele sunt în cheia sol: intervalele simple în octava întâi, de la Do la Do; cele compuse urcă până la Do din octava a treia. Le auzi una după alta. Mărite și micșorate sună ca alte intervale, de aceea le vezi scrise: numele vine din scriere. „Pornește mereu de la Do” se aplică intervalelor mici, mari și perfecte. Intervalele pe care le greșești revin mai des.</p>
   <details class="lic-more"><summary>Despre aplicație și licențe</summary><p class="pro">Licențe: pian Salamander Grand Piano V3, de Alexander Holm, licență CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); sunetele au fost tăiate, transpuse și egalizate. Pachetul @audio-samples/piano-mp3-velocity8, licență MIT. Fonturile Big Shoulders Display și Work Sans, SIL Open Font License 1.1.</p></details>
   <p class="pro"><a id="privacy" href="#">Confidențialitate</a></p>
   <button class="reset" id="reset">Ia-o de la capăt (scor, record și niveluri)</button>
@@ -480,7 +491,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address is
     ad:     {f:IDS.ad, r:PARTNERS, fw:1.5, read:true},
     all:    {f:ALLIV, r:[], enh:true}
   };
-  const DIR = {up:'Urcător, apoi împreună', down:'Coborâtor, apoi împreună'};
+  const DIR = {up:'Urcător', down:'Coborâtor'};
   const MODES = [['path','Drum pe niveluri'],['simple','Liber: simple'],['comp','Liber: compuse'],['ad','Liber: mărite și micșorate'],['all','Liber: toate']];
   const CHIP = {simple:'simple', comp:'compuse', ad:'măr./micș.', all:'toate'};
   const GOAL = 10;
@@ -609,11 +620,11 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address is
   let playTimer, later = [];
   const after = (ms, fn) => later.push(setTimeout(fn, ms)); // delayed sounds belong to one question only
   function cancelLater(){ later.forEach(clearTimeout); later = []; }
-  // one after another, a short silence, then both together
+  // one after another
   function play(lo, hi, dir){ const t = audio()+0.08; stopAll(); const L = $('listen'); L.classList.add('playing'); clearTimeout(playTimer);
     const [a, b] = dir==='down' ? [hi, lo] : [lo, hi];
-    note(a, t, 1.1); note(b, t+1.6, 1.1); note(lo, t+3.3, 2.4); note(hi, t+3.3, 2.4);
-    playTimer = setTimeout(() => L.classList.remove('playing'), 6000); }
+    note(a, t, 1.1); note(b, t+1.6, 1.6); window.FermataBusy && FermataBusy.set(2200); // Relu (12 dec 2026): un interval înseamnă doar cele două note, fără a treia oară împreună
+    playTimer = setTimeout(() => L.classList.remove('playing'), 3400); }
   function fanfare(){ const t = audio(); stopAll(); [60,64,67,72].forEach((m,i) => note(m, t+0.1+i*0.12, i===3 ? 1.6 : 0.9)); }
 
   // which interval next: a missed one comes back two questions later; otherwise the new ones of the step and the weaker ones more often
@@ -674,7 +685,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address is
     const [lo, hi] = spell(iv, dir, luck), read = readQ(sp, iv);
     st.cur = {iv, dir, lo, hi, read};
     setTall(pool(sp).some(x => IV[x].comp));
-    $('tag').textContent = iv === 'P1' ? 'Aceeași notă, apoi împreună' : DIR[dir]; $('q').textContent = read ? 'Ce interval vezi și auzi?' : 'Ce interval auzi?';
+    $('tag').textContent = iv === 'P1' ? 'Aceeași notă de două ori' : DIR[dir]; $('q').textContent = read ? 'Ce interval vezi și auzi?' : 'Ce interval auzi?';
     $('fb').textContent = ''; $('fb').className = 'fb'; $('why').textContent = read ? 'Citește notele și ascultă, apoi alege.' : 'Ascultă, apoi alege.';
     drawStaff(st.cur, read ? 'read' : 'q'); // a written question shows both notes; otherwise the second one is for your ear
     const opts = options(iv, sp, read);
@@ -698,6 +709,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address is
     // Relu (11 dec 2026): the „ta-daa” of Ureche on every right answer (app/lucru/5-cod/10-pornire.js, bravo); what the app plays comes right after it
   function tadaa(){ const t = audio() + .03; note(79, t, .25, .45); [72, 76, 79, 84].forEach(m => note(m, t + .14, .9, .3)); }
   function answer(btn){
+    if(window.FermataBusy && FermataBusy.on()) return; // Relu (12 dec 2026): nu răspunzi până nu se termină sunetul
     if(st.lock || btn.classList.contains('no')) return;
     const c = st.cur, I = IV[c.iv];
     const s = st.stats[c.iv] || [0,0];
@@ -720,7 +732,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address is
       $('live').textContent = `Corect: ${I.name}, ${pair}`;
       $('next').firstChild.textContent = st.levelUp ? 'Nivelul următor ' : 'Mai departe ';
       $('next').hidden = false; $('next').focus({preventScroll:true});
-      cancelLater(); tadaa(); after(1100, () => play(c.lo.m, c.hi.m, c.dir));
+      cancelLater(); stopAll(); { const t0 = audio() + 0.05; note(c.lo.m, t0, 1.8); note(c.hi.m, t0, 1.8); } window.FermataWin && FermataWin.after(1200); after(1200, tadaa); // Relu (12 dec 2026): pe rând la întrebare, împreună după răspunsul bun, apoi ta-da
       if(navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(15);
       renderScore(); renderMode();
       const milestone = first && (st.streak === 3 || st.streak % 5 === 0);
@@ -815,44 +827,7 @@ const PRIVACY_URL = 'https://fermata.app/confidentialitate'; // final address is
   $('keys').hidden = true; $('why').textContent = 'Dă volumul tare și scoate telefonul de pe silențios.';
 })();
 </script>
-<!--RASPUNS-BUN--><script>
-/* Răspunsul bun ca la Ureche (Relu, 11 dec 2026: „Aplică logica asta”).
-   Când un răspuns e bun, tot ecranul se face în culoarea aplicației și cade confetti în aceeași culoare, ca în Ureche.
-   Confetti e copiat întocmai din app/lucru/5-cod/10-pornire.js (confetti2). Fără scântei din buton, ca în Ureche.
-   Se pune de fermata/aplica-animatii.py. */
-(function(){
-  'use strict';
-  if(!window.FX) return;
-  const $ = id => document.getElementById(id);
-  const rnd = n => Math.floor(Math.random() * n);
-  const shuffle = a => { a = [...a]; for(let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  function confetti2(){ if(FX.calm()) return; const fx = $('fx'); if(!fx) return; const w = innerWidth, h = innerHeight, R = (a, b) => a + Math.random() * (b - a), cs = getComputedStyle(document.documentElement);
-    const WIN = document.body.classList.contains('win') && document.documentElement.dataset.theme !== 'night', COL = WIN ? [cs.getPropertyValue('--on-accent')] : shuffle(['--accent', '--accent', '--ink', '--muted']).slice(0, 2 + rnd(3)).map(v => cs.getPropertyValue(v));
-    const mode = rnd(6), n = Math.round(R(40, 105)) * (mode === 5 ? .5 : 1), size = R(.7, 1.2), speed = R(.8, 1.45), round = Math.random() * .7, strips = Math.random() * .4, side = rnd(2), ox = R(.2, .8) * w, oy = R(.3, .6) * h;
-    const tr = (p, r) => `translate(${p[0]}px,${p[1]}px) rotate(${r}deg)`;
-    for(let i = 0; i < n; i++){ const p = document.createElement('i'), isRound = Math.random() < round, s = R(5, 11) * size * (mode === 5 ? 1.3 : 1); if(isRound) p.className = 'c';
-      p.style.width = s + 'px'; p.style.height = (isRound ? s : Math.random() < strips ? s * .3 : s * .6) + 'px'; p.style.background = COL[rnd(COL.length)]; fx.appendChild(p);
-      let a, b, c, launch = false, dur, delay;
-      if(mode === 0 || mode === 5){ const x = R(0, w), sw = mode ? 90 : 60; a = [x, R(-.25, 0) * h - 20]; b = [x + R(-sw, sw), h * .5]; c = [x + R(-sw, sw), h + 30]; dur = mode ? R(5000, 8000) : R(3200, 5400); delay = R(0, mode ? 1500 : 700); }
-      else if(mode === 1){ const ang = R(0, 6.283), d = R(60, Math.max(w, h) * .6); a = [ox, oy]; b = [ox + Math.cos(ang) * d, oy + Math.sin(ang) * d * .8 - 40]; c = [b[0] + R(-50, 50), h + 30]; launch = true; dur = R(2600, 4600); delay = R(0, 120); }
-      else if(mode === 2){ const from = i % 2; a = [from ? w + 10 : -10, h * R(.75, 1)]; b = [from ? w - R(.1, .9) * w : R(.1, .9) * w, R(.05, .55) * h]; c = [b[0] + R(-70, 70), h + 30]; launch = true; dur = R(3000, 5000); delay = R(0, 300); }
-      else if(mode === 3){ a = [side ? w + 20 : -20, R(-.2, .7) * h]; c = [side ? -40 : w + 40, a[1] + R(.3, .9) * h]; b = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + R(-40, 40)]; dur = R(2800, 5200); delay = R(0, 1200); }
-      else { a = [ox, h + 10]; b = [ox + R(-.5, .5) * w, R(.05, .5) * h]; c = [b[0] + (b[0] - ox) * .4, h + 30]; launch = true; dur = R(3000, 4800); delay = R(0, 500); }
-      const rot = R(-900, 900), o = R(.28, .55);
-      p.animate([{transform: tr(a, 0), opacity: o, easing: launch ? 'cubic-bezier(.1,.75,.3,1)' : 'linear'}, {transform: tr(b, rot / 2), opacity: o, offset: launch ? R(.22, .35) : .5, easing: launch ? 'cubic-bezier(.45,0,.9,.6)' : 'linear'}, {transform: tr(c, rot), opacity: o * .8}],
-        {duration: dur * speed, delay, fill: 'backwards'}).onfinish = () => p.remove(); } }
-
-  FX.from = () => {}; // Ureche: no sparks out of the button
-  let on = false;
-  // a right answer = a visible answer button marked „ok”; the next question takes the mark away
-  let pend = 0; /* the confetti waiting to fall, and the ones already falling, go away with the right answer */
-  function fxOff(){ const fx = document.getElementById('fx'); if(!fx) return; [...fx.children].forEach(p => { if(p.dataset.off) return; p.dataset.off = 1; try { p.animate([{opacity: 0}], {duration: 220, fill: 'forwards'}); } catch(e){} setTimeout(() => p.remove(), 260); }); }
-  function check(){ const ok = [...document.querySelectorAll('.key.ok')].some(b => b.offsetParent !== null);
-    if(ok === on) return; on = ok; document.body.classList.toggle('win', on); clearTimeout(pend); if(on) pend = setTimeout(confetti2, 140); else fxOff(); }
-  const root = document.querySelector('.app') || document.body;
-  new MutationObserver(check).observe(root, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden']});
-})();
-</script><!--/RASPUNS-BUN--><!--PROGRES--><style id="fermata-progres">
+<!--PROGRES--><style id="fermata-progres">
 /* Fermata, ecranul „Progresul tău”. Culorile vin din aplicație: --accent, --ink, --bg, --sheet. */
 .head .fp-btn{margin-left:auto;margin-right:0;color:var(--accent)}
 /* Direcția B (Relu, 11 dec 2026): cuvântul „Progres” lângă cele trei buline, ca să nu pară „mai multe opțiuni” */
@@ -1100,5 +1075,51 @@ body.win .head .fp-btn{color:var(--on-accent)}
   sample();
   window.__fp = {sample, open, render};
 })();
-</script><!--/PROGRES--></body>
+</script><!--/PROGRES--><!--RASPUNS-BUN--><script>
+/* Relu (12 dec 2026): la niciun exercițiu nu răspunzi până nu se termină sunetul; aplicația spune cât cu FermataBusy.set(ms) */
+window.FermataBusy = (() => { let until = 0, tm = 0; const cls = on => document.body && document.body.classList.toggle('asculta', on);
+  return { set(ms){ until = Date.now() + ms; cls(true); clearTimeout(tm); tm = setTimeout(() => cls(false), ms); }, on(){ return Date.now() < until; } }; })();
+/* Relu (12 dec 2026): Safari pe iPhone, cu bara de jos peste pagină; aplicația din magazin (Capacitor) și cea pusă pe ecranul principal nu au bara */
+if(/iP(hone|od)/.test(navigator.userAgent) && !window.Capacitor && !navigator.standalone) document.documentElement.classList.add('ios-bara');
+/* Răspunsul bun ca la Ureche (Relu, 11 dec 2026: „Aplică logica asta”).
+   Când un răspuns e bun, tot ecranul se face în culoarea aplicației și cade confetti în aceeași culoare, ca în Ureche.
+   Confetti e copiat întocmai din app/lucru/5-cod/10-pornire.js (confetti2). Fără scântei din buton, ca în Ureche.
+   Se pune de fermata/aplica-animatii.py. */
+(function(){
+  'use strict';
+  if(!window.FX) return;
+  const $ = id => document.getElementById(id);
+  const rnd = n => Math.floor(Math.random() * n);
+  const shuffle = a => { a = [...a]; for(let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function confetti2(){ if(FX.calm()) return; const fx = $('fx'); if(!fx) return; const w = innerWidth, h = innerHeight, R = (a, b) => a + Math.random() * (b - a), cs = getComputedStyle(document.documentElement);
+    const WIN = document.body.classList.contains('win') && document.documentElement.dataset.theme !== 'night', COL = WIN ? [cs.getPropertyValue('--on-accent')] : shuffle(['--accent', '--accent', '--ink', '--muted']).slice(0, 2 + rnd(3)).map(v => cs.getPropertyValue(v));
+    const mode = rnd(6), n = Math.round(R(40, 105)) * (mode === 5 ? .5 : 1), size = R(.7, 1.2), speed = R(.8, 1.45), round = Math.random() * .7, strips = Math.random() * .4, side = rnd(2), ox = R(.2, .8) * w, oy = R(.3, .6) * h;
+    const tr = (p, r) => `translate(${p[0]}px,${p[1]}px) rotate(${r}deg)`;
+    for(let i = 0; i < n; i++){ const p = document.createElement('i'), isRound = Math.random() < round, s = R(5, 11) * size * (mode === 5 ? 1.3 : 1); if(isRound) p.className = 'c';
+      p.style.width = s + 'px'; p.style.height = (isRound ? s : Math.random() < strips ? s * .3 : s * .6) + 'px'; p.style.background = COL[rnd(COL.length)]; fx.appendChild(p);
+      let a, b, c, launch = false, dur, delay;
+      if(mode === 0 || mode === 5){ const x = R(0, w), sw = mode ? 90 : 60; a = [x, R(-.25, 0) * h - 20]; b = [x + R(-sw, sw), h * .5]; c = [x + R(-sw, sw), h + 30]; dur = mode ? R(5000, 8000) : R(3200, 5400); delay = R(0, mode ? 1500 : 700); }
+      else if(mode === 1){ const ang = R(0, 6.283), d = R(60, Math.max(w, h) * .6); a = [ox, oy]; b = [ox + Math.cos(ang) * d, oy + Math.sin(ang) * d * .8 - 40]; c = [b[0] + R(-50, 50), h + 30]; launch = true; dur = R(2600, 4600); delay = R(0, 120); }
+      else if(mode === 2){ const from = i % 2; a = [from ? w + 10 : -10, h * R(.75, 1)]; b = [from ? w - R(.1, .9) * w : R(.1, .9) * w, R(.05, .55) * h]; c = [b[0] + R(-70, 70), h + 30]; launch = true; dur = R(3000, 5000); delay = R(0, 300); }
+      else if(mode === 3){ a = [side ? w + 20 : -20, R(-.2, .7) * h]; c = [side ? -40 : w + 40, a[1] + R(.3, .9) * h]; b = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + R(-40, 40)]; dur = R(2800, 5200); delay = R(0, 1200); }
+      else { a = [ox, h + 10]; b = [ox + R(-.5, .5) * w, R(.05, .5) * h]; c = [b[0] + (b[0] - ox) * .4, h + 30]; launch = true; dur = R(3000, 4800); delay = R(0, 500); }
+      const rot = R(-900, 900), o = R(.28, .55);
+      p.animate([{transform: tr(a, 0), opacity: o, easing: launch ? 'cubic-bezier(.1,.75,.3,1)' : 'linear'}, {transform: tr(b, rot / 2), opacity: o, offset: launch ? R(.22, .35) : .5, easing: launch ? 'cubic-bezier(.45,0,.9,.6)' : 'linear'}, {transform: tr(c, rot), opacity: o * .8}],
+        {duration: dur * speed, delay, fill: 'backwards'}).onfinish = () => p.remove(); } }
+
+  FX.from = () => {}; // Ureche: no sparks out of the button
+  let on = false;
+  // a right answer = a visible answer button marked „ok”; the next question takes the mark away
+  let pend = 0; /* the confetti waiting to fall, and the ones already falling, go away with the right answer */
+  function fxOff(){ const fx = document.getElementById('fx'); if(!fx) return; [...fx.children].forEach(p => { if(p.dataset.off) return; p.dataset.off = 1; try { p.animate([{opacity: 0}], {duration: 220, fill: 'forwards'}); } catch(e){} setTimeout(() => p.remove(), 260); }); }
+  // Relu (12 dec 2026): întâi se aude nota, apoi intră ecranul cu ta-da; aplicația cere așteptarea cu FermataWin.after(ms)
+  let holdUntil = 0, holdT = 0;
+  window.FermataWin = { after(ms){ holdUntil = Date.now() + ms; clearTimeout(holdT); holdT = setTimeout(check, ms + 5); } };
+  function check(){ const ok = [...document.querySelectorAll('.key.ok')].some(b => b.offsetParent !== null);
+    if(ok && !on && Date.now() < holdUntil) return;
+    if(ok === on) return; on = ok; document.body.classList.toggle('win', on); clearTimeout(pend); if(on) pend = setTimeout(confetti2, 140); else fxOff(); }
+  const root = document.querySelector('.app') || document.body;
+  new MutationObserver(check).observe(root, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden']});
+})();
+</script><!--/RASPUNS-BUN--></body>
 </html>
